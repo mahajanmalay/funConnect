@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VibeRoom — Instant Friend Chat & Mini-Games</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0f172a;
+            color: #f8fafc;
+        }
+        /* Custom scrollbar for sleek chat experience */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #1e293b;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #475569;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #64748b;
+        }
+        @keyframes popIn {
+            0% { transform: scale(0.9); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .message-anim {
+            animation: popIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+    </style>
+</head>
+<body class="h-screen flex flex-col overflow-hidden select-none sm:select-auto">
+
+    <!-- Toast Notification Banner (Replaces alert) -->
+    <div id="toast" class="fixed top-4 left-1/2 transform -translate-x-1/2 z-50 transition-all duration-300 opacity-0 pointer-events-none">
+        <div id="toast-content" class="bg-indigo-600 text-white px-5 py-2.5 rounded-full shadow-xl font-medium text-sm flex items-center gap-2 border border-indigo-400/30">
+            <span id="toast-icon">✨</span>
+            <span id="toast-text">Notification</span>
+        </div>
+    </div>
+
+    <!-- LANDING / LOBBY VIEW -->
+    <div id="lobby-view" class="flex-1 flex items-center justify-center p-4 bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900">
+        <div class="max-w-md w-full bg-slate-800/80 backdrop-blur-xl border border-slate-700/70 rounded-3xl p-6 sm:p-8 shadow-2xl">
+            <div class="text-center mb-8">
+                <div class="w-16 h-16 bg-indigo-500/20 border border-indigo-500/40 rounded-2xl flex items-center justify-center mx-auto mb-4 text-3xl shadow-inner">
+                    💬
+                </div>
+                <h1 class="text-2xl sm:text-3xl font-bold bg-gradient-to-r from-indigo-400 to-purple-400 bg-clip-text text-transparent">
+                    VibeRoom
+                </h1>
+                <p class="text-slate-400 text-sm mt-2">
+                    Instant private chat & mini-games with friends. No sign-up required.
+                </p>
+            </div>
+
+            <!-- User Name Input -->
+            <div class="mb-6">
+                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Your Nickname</label>
+                <input type="text" id="nickname-input" maxlength="16" placeholder="e.g. Alex, Panda..." 
+                    class="w-full bg-slate-900/90 border border-slate-700 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 rounded-xl px-4 py-3 text-white placeholder-slate-500 outline-none transition">
+            </div>
+
+            <!-- Action Tabs -->
+            <div class="space-y-4">
+                <button id="create-room-btn" disabled
+                    class="w-full bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 disabled:cursor-not-allowed text-white font-semibold py-3.5 px-6 rounded-xl shadow-lg shadow-indigo-600/25 transition flex items-center justify-center gap-2">
+                    <span>🚀</span>
+                    <span>Start New Chat Room</span>
+                </button>
+
+                <div class="relative flex py-2 items-center">
+                    <div class="flex-grow border-t border-slate-700"></div>
+                    <span class="flex-shrink mx-4 text-slate-500 text-xs font-medium uppercase">Or Join With Code</span>
+                    <div class="flex-grow border-t border-slate-700"></div>
+                </div>
+
+                <div class="flex gap-2">
+                    <input type="text" id="join-code-input" placeholder="Paste Room Code or URL" 
+                        class="flex-1 bg-slate-900/90 border border-slate-700 focus:border-purple-500 rounded-xl px-4 py-3 text-sm text-white placeholder-slate-500 outline-none transition">
+                    <button id="join-room-btn" disabled
+                        class="bg-slate-700 hover:bg-slate-600 disabled:opacity-50 text-white font-semibold px-5 rounded-xl transition">
+                        Join
+                    </button>
+                </div>
+            </div>
+
+            <p id="connection-status" class="text-center text-xs text-slate-500 mt-6 flex items-center justify-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+                Connecting to realtime server...
+            </p>
+        </div>
+    </div>
+
+    <!-- MAIN CHAT & GAME ROOM VIEW -->
+    <div id="room-view" class="hidden flex-1 flex flex-col h-full max-w-4xl w-full mx-auto bg-slate-900 sm:border-x border-slate-800 shadow-2xl">
+        
+        <!-- Top Navigation / Room Bar -->
+        <header class="bg-slate-800/90 backdrop-blur-md border-b border-slate-700/80 px-4 py-3 flex items-center justify-between gap-2 shrink-0">
+            <div class="flex items-center gap-3 min-w-0">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-600 to-purple-600 flex items-center justify-center text-lg font-bold shrink-0 shadow">
+                    ⚡
+                </div>
+                <div class="min-w-0">
+                    <div class="flex items-center gap-2">
+                        <h2 class="font-bold text-sm sm:text-base truncate">Room <span id="display-room-id" class="text-indigo-400 font-mono"></span></h2>
+                        <span id="online-badge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> Live
+                        </span>
+                    </div>
+                    <p id="participants-list" class="text-xs text-slate-400 truncate">Waiting for friend to join...</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 shrink-0">
+                <!-- Share Code Button -->
+                <button id="copy-link-btn" class="bg-indigo-600/20 hover:bg-indigo-600/30 text-indigo-300 border border-indigo-500/30 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium flex items-center gap-1.5 transition">
+                    <span>📋</span>
+                    <span>Copy Room Code</span>
+                </button>
+                <!-- Toggle Mini-Games Drawer -->
+                <button id="toggle-games-btn" class="bg-purple-600 hover:bg-purple-500 text-white px-3 py-2 rounded-xl text-xs sm:text-sm font-medium flex items-center gap-1.5 shadow-md shadow-purple-600/20 transition">
+                    <span>🎮</span>
+                    <span>Games</span>
+                </button>
+                <!-- Leave Room -->
+                <button id="leave-room-btn" title="Leave Room" class="p-2 text-slate-400 hover:text-rose-400 hover:bg-slate-700/50 rounded-xl transition">
+                    ✕
+                </button>
+            </div>
+        </header>
+
+        <!-- COLLAPSIBLE MINI-GAMES ARENA -->
+        <div id="games-panel" class="hidden bg-slate-800/95 border-b border-slate-700 p-4 shrink-0 transition-all">
+            <div class="flex items-center justify-between mb-3">
+                <div class="flex gap-2">
+                    <button id="tab-ttt" class="game-tab active px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white transition">
+                        ❌⭕ Tic-Tac-Toe
+                    </button>
+                    <button id="tab-rps" class="game-tab px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-700 text-slate-300 hover:bg-slate-600 transition">
+                        ✊✋✌️ Rock Paper Scissors
+                    </button>
+                </div>
+                <button id="close-games-btn" class="text-xs text-slate-400 hover:text-white px-2 py-1">Hide ▲</button>
+            </div>
+
+            <!-- TIC-TAC-TOE GAME -->
+            <div id="game-ttt" class="flex flex-col sm:flex-row items-center justify-center gap-6 py-2">
+                <div class="grid grid-cols-3 gap-2 bg-slate-900 p-2.5 rounded-2xl border border-slate-700 shadow-inner" id="ttt-board">
+                    <!-- 9 cells generated by JS -->
+                </div>
+                <div class="text-center sm:text-left max-w-xs">
+                    <p id="ttt-status" class="text-sm font-semibold text-indigo-300 mb-1">X's Turn to Play</p>
+                    <p class="text-xs text-slate-400 mb-3">Take turns tapping squares! Synced live with your friend.</p>
+                    <button id="ttt-reset-btn" class="bg-slate-700 hover:bg-slate-600 text-white text-xs font-medium px-4 py-2 rounded-lg transition">
+                        🔄 Restart Board
+                    </button>
+                </div>
+            </div>
+
+            <!-- ROCK PAPER SCISSORS GAME -->
+            <div id="game-rps" class="hidden flex flex-col items-center justify-center py-2">
+                <p id="rps-status" class="text-sm font-semibold text-purple-300 mb-3">Pick your move! Secret until both choose.</p>
+                <div class="flex gap-3 mb-3">
+                    <button data-move="rock" class="rps-btn bg-slate-900 hover:bg-slate-700 border border-slate-700 text-2xl sm:text-3xl p-4 rounded-2xl transition transform active:scale-95">✊</button>
+                    <button data-move="paper" class="rps-btn bg-slate-900 hover:bg-slate-700 border border-slate-700 text-2xl sm:text-3xl p-4 rounded-2xl transition transform active:scale-95">✋</button>
+                    <button data-move="scissors" class="rps-btn bg-slate-900 hover:bg-slate-700 border border-slate-700 text-2xl sm:text-3xl p-4 rounded-2xl transition transform active:scale-95">✌️</button>
+                </div>
+                <div id="rps-result-box" class="text-xs text-slate-300 bg-slate-900/80 px-4 py-2 rounded-xl border border-slate-700/70 hidden items-center gap-3">
+                    <span id="rps-result-text"></span>
+                    <button id="rps-reset-btn" class="text-indigo-400 hover:underline font-semibold">Next Round</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- CHAT MESSAGES FEED -->
+        <main id="chat-messages" class="flex-1 overflow-y-auto p-4 space-y-3 bg-slate-900">
+            <!-- Welcome Banner inside chat -->
+            <div class="bg-slate-800/60 border border-slate-700/60 rounded-2xl p-4 text-center max-w-md mx-auto my-4">
+                <p class="text-xs text-slate-300 mb-2">
+                    Send this <strong>Room Code</strong> to your friend so they can paste it on the home screen and join!
+                </p>
+                <div class="flex items-center gap-2 bg-slate-950 p-2 rounded-xl border border-slate-800">
+                    <input type="text" id="share-url-box" readonly class="bg-transparent text-base tracking-widest text-center text-indigo-400 font-bold font-mono flex-1 outline-none select-all">
+                    <button id="inline-copy-btn" class="bg-indigo-600 hover:bg-indigo-500 text-white text-xs px-3 py-1.5 rounded-lg font-medium transition">
+                        Copy Code
+                    </button>
+                </div>
+            </div>
+        </main>
+
+        <!-- QUICK EMOJI BAR -->
+        <div class="bg-slate-800/60 border-t border-slate-800 px-3 py-1.5 flex items-center gap-1.5 overflow-x-auto shrink-0">
+            <span class="text-[11px] text-slate-500 font-medium mr-1 shrink-0">Quick:</span>
+            <button class="emoji-quick hover:bg-slate-700 p-1.5 rounded-lg text-lg transition">😂</button>
+            <button class="emoji-quick hover:bg-slate-700 p-1.5 rounded-lg text-lg transition">🔥</button>
+            <button class="emoji-quick hover:bg-slate-700 p-1.5 rounded-lg text-lg transition">❤️</button>
+            <button class="emoji-quick hover:bg-slate-700 p-1.5 rounded-lg text-lg transition">🎉</button>
+            <button class="emoji-quick hover:bg-slate-700 p-1.5 rounded-lg text-lg transition">😎</button>
+            <button class="emoji-quick hover:bg-slate-700 p-1.5 rounded-lg text-lg transition">😭</button>
+            <button class="emoji-quick hover:bg-slate-700 p-1.5 rounded-lg text-lg transition">🙌</button>
+            <button class="emoji-quick hover:bg-slate-700 p-1.5 rounded-lg text-lg transition">👀</button>
+            <button class="emoji-quick hover:bg-slate-700 p-1.5 rounded-lg text-lg transition">🍕</button>
+            <button class="emoji-quick hover:bg-slate-700 p-1.5 rounded-lg text-lg transition">🎮</button>
+        </div>
+
+        <!-- MESSAGE INPUT FOOTER -->
+        <footer class="bg-slate-800 border-t border-slate-700/80 p-3 shrink-0">
+            <form id="chat-form" class="flex items-center gap-2">
+                <input type="text" id="message-input" autocomplete="off" placeholder="Type a message or send an emoji..." 
+                    class="flex-1 bg-slate-900 border border-slate-700 focus:border-indigo-500 rounded-xl px-4 py-3 text-sm text-white placeholder-slate-500 outline-none transition">
+                <button type="submit" 
+                    class="bg-indigo-600 hover:bg-indigo-500 text-white font-semibold px-5 py-3 rounded-xl shadow-lg shadow-indigo-600/20 transition flex items-center gap-1.5 shrink-0">
+                    <span>Send</span>
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path></svg>
+                </button>
+            </form>
+        </footer>
+    </div>
+
+    <!-- Hidden textarea for reliable clipboard fallback -->
+    <textarea id="clipboard-helper" class="fixed -top-96 left-0 opacity-0"></textarea>
+
+    <!-- Serverless Peer-to-Peer WebRTC Logic (PeerJS) -->
+    <script>
+        // PeerJS & Room State (100% Serverless P2P)
+        let peer = null;
+        let connections = []; // Active data connections to friends
+        let isHost = false;
+        let currentRoomId = null;
+        let nickname = '';
+        let myPeerId = '';
+        let participants = {}; // { peerId: nickname }
+
+        // Shared Game States
+        let tttState = { board: Array(9).fill(''), turn: 'X', winner: '' };
+        let rpsState = { moves: {} };
+
+        // DOM Elements
+        const lobbyView = document.getElementById('lobby-view');
+        const roomView = document.getElementById('room-view');
+        const nicknameInput = document.getElementById('nickname-input');
+        const createRoomBtn = document.getElementById('create-room-btn');
+        const joinCodeInput = document.getElementById('join-code-input');
+        const joinRoomBtn = document.getElementById('join-room-btn');
+        const connectionStatus = document.getElementById('connection-status');
+
+        const displayRoomId = document.getElementById('display-room-id');
+        const participantsList = document.getElementById('participants-list');
+        const shareUrlBox = document.getElementById('share-url-box');
+        const chatMessages = document.getElementById('chat-messages');
+        const chatForm = document.getElementById('chat-form');
+        const messageInput = document.getElementById('message-input');
+
+        // Toast Notification Helper
+        function showToast(text, icon = '✨') {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-text').textContent = text;
+            document.getElementById('toast-icon').textContent = icon;
+            toast.classList.remove('opacity-0', 'pointer-events-none');
+            toast.classList.add('opacity-100');
+            setTimeout(() => {
+                toast.classList.remove('opacity-100');
+                toast.classList.add('opacity-0', 'pointer-events-none');
+            }, 2600);
+        }
+
+        // Copy Helper using document.execCommand('copy')
+        function copyTextToClipboard(text, label = 'Room code') {
+            const helper = document.getElementById('clipboard-helper');
+            helper.value = text;
+            helper.select();
+            helper.setSelectionRange(0, 99999);
+            try {
+                document.execCommand('copy');
+                showToast(`${label} copied! Send it to your friend.`, '📋');
+            } catch (err) {
+                showToast('Select the code box to copy manually.', '⚠️');
+            }
+        }
+
+        // Generate 6-character friendly room ID
+        function generateRoomId() {
+            const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+            let res = '';
+            for (let i = 0; i < 6; i++) {
+                res += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            return res;
+        }
+
+        // Extract room code from URL query or hash or raw string
+        function parseRoomCode(input) {
+            if (!input) return '';
+            const trimmed = input.trim();
+            if (trimmed.includes('room=')) {
+                const match = trimmed.match(/room=([A-Za-z0-9]+)/);
+                return match ? match[1].toUpperCase() : '';
+            }
+            if (trimmed.includes('#')) {
+                return trimmed.split('#')[1].replace(/[^A-Za-z0-9]/g, '').toUpperCase();
+            }
+            return trimmed.replace(/[^A-Za-z0-9]/g, '').toUpperCase();
+        }
+
+        // Build shareable reference (Uses clean URL hash when hosted on http/https, or Room Code)
+        function buildShareReference(roomId) {
+            const isHosted = window.location.protocol.startsWith('http') && !window.location.href.includes('usercontent');
+            return isHosted ? `${window.location.href.split('?')[0].split('#')[0]}#${roomId}` : roomId;
+        }
+
+        // Initialize Lobby UI
+        function initApp() {
+            createRoomBtn.disabled = false;
+            joinRoomBtn.disabled = false;
+            connectionStatus.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400"></span> Serverless P2P Ready`;
+
+            // Check if URL already has a #CODE or ?room=CODE parameter
+            const urlParams = new URLSearchParams(window.location.search);
+            const roomFromUrl = urlParams.get('room') || window.location.hash.replace('#', '');
+            if (roomFromUrl) {
+                joinCodeInput.value = roomFromUrl.toUpperCase();
+                showToast(`Room ${roomFromUrl.toUpperCase()} detected! Enter your nickname to join.`, '👋');
+            }
+
+            // Assign fun random default placeholder
+            const randomNames = ['Panda', 'Rocket', 'Ninja', 'Sparky', 'Pixel', 'Mochi', 'Cosmo'];
+            nicknameInput.placeholder = `e.g. ${randomNames[Math.floor(Math.random() * randomNames.length)]}`;
+        }
+
+        function getValidNickname() {
+            let val = nicknameInput.value.trim();
+            if (!val) {
+                val = 'Friend_' + Math.floor(100 + Math.random() * 900);
+                nicknameInput.value = val;
+            }
+            return val;
+        }
+
+        // Broadcast data to all connected peers
+        function broadcast(payload) {
+            connections.forEach(conn => {
+                if (conn.open) {
+                    conn.send(payload);
+                }
+            });
+        }
+
+        // Update Participants Header
+        function updateParticipantsUI() {
+            const names = Object.values(participants);
+            participantsList.textContent = names.length > 1
+                ? `Chatting with: ${names.join(', ')}`
+                : `${names[0] || nickname} (Waiting for friend to join...)`;
+        }
+
+        // Handle incoming P2P messages
+        function handleIncomingData(data, senderConn) {
+            if (!data || !data.type) return;
+
+            if (data.type === 'hello') {
+                // Guest introduced themselves to Host
+                participants[senderConn.peer] = data.nickname;
+                updateParticipantsUI();
+
+                const joinMsg = {
+                    type: 'system',
+                    text: `${data.nickname} joined the chat! 🎉`,
+                    timestamp: Date.now()
+                };
+                appendMessageToUI(joinMsg);
+
+                // If host, sync full room state + broadcast updated participants & join message
+                if (isHost) {
+                    senderConn.send({
+                        type: 'sync_state',
+                        participants,
+                        ttt: tttState,
+                        rps: rpsState
+                    });
+                    broadcast({ type: 'participants_update', participants });
+                    broadcast(joinMsg);
+                }
+            } else if (data.type === 'sync_state') {
+                participants = data.participants || participants;
+                tttState = data.ttt || tttState;
+                rpsState = data.rps || rpsState;
+                updateParticipantsUI();
+                renderTicTacToe(tttState);
+                renderRPS(rpsState);
+            } else if (data.type === 'participants_update') {
+                participants = data.participants || participants;
+                updateParticipantsUI();
+            } else if (data.type === 'chat' || data.type === 'system') {
+                appendMessageToUI(data);
+                if (isHost) {
+                    // Relay message to other connected guests if >2 people
+                    connections.forEach(c => {
+                        if (c.peer !== senderConn.peer && c.open) c.send(data);
+                    });
+                }
+            } else if (data.type === 'ttt_update') {
+                tttState = data.ttt;
+                renderTicTacToe(tttState);
+                if (isHost) {
+                    connections.forEach(c => {
+                        if (c.peer !== senderConn.peer && c.open) c.send(data);
+                    });
+                }
+            } else if (data.type === 'rps_move') {
+                rpsState.moves[data.playerId] = data.move;
+                renderRPS(rpsState);
+                if (isHost) {
+                    broadcast({ type: 'rps_sync', rps: rpsState });
+                }
+            } else if (data.type === 'rps_sync') {
+                rpsState = data.rps;
+                renderRPS(rpsState);
+            }
+        }
+
+        // Wire up a PeerJS DataConnection
+        function setupConnection(conn) {
+            connections.push(conn);
+
+            conn.on('data', (data) => handleIncomingData(data, conn));
+
+            conn.on('close', () => {
+                const leftName = participants[conn.peer] || 'A friend';
+                delete participants[conn.peer];
+                connections = connections.filter(c => c.peer !== conn.peer);
+                updateParticipantsUI();
+                const leaveMsg = {
+                    type: 'system',
+                    text: `${leftName} left the room.`,
+                    timestamp: Date.now()
+                };
+                appendMessageToUI(leaveMsg);
+                if (isHost) {
+                    broadcast({ type: 'participants_update', participants });
+                    broadcast(leaveMsg);
+                }
+            });
+        }
+
+        // Create a New Chat Room (Acts as P2P Host)
+        createRoomBtn.addEventListener('click', () => {
+            nickname = getValidNickname();
+            const newRoomId = generateRoomId();
+            const peerRoomKey = `viberoom-${newRoomId}`;
+
+            createRoomBtn.disabled = true;
+            createRoomBtn.textContent = 'Starting P2P Room...';
+
+            peer = new Peer(peerRoomKey);
+
+            peer.on('open', (id) => {
+                isHost = true;
+                myPeerId = id;
+                currentRoomId = newRoomId;
+                participants = { [myPeerId]: nickname };
+                tttState = { board: Array(9).fill(''), turn: 'X', winner: '' };
+                rpsState = { moves: {} };
+
+                enterRoom(newRoomId);
+                appendMessageToUI({
+                    type: 'system',
+                    text: `${nickname} started the room! Share the code or link to invite a friend.`,
+                    timestamp: Date.now()
+                });
+
+                createRoomBtn.disabled = false;
+                createRoomBtn.innerHTML = `<span>🚀</span><span>Start New Chat Room</span>`;
+            });
+
+            peer.on('connection', (conn) => {
+                setupConnection(conn);
+            });
+
+            peer.on('error', (err) => {
+                console.error('Peer error:', err);
+                showToast('Could not start room. Try again.', '❌');
+                createRoomBtn.disabled = false;
+                createRoomBtn.innerHTML = `<span>🚀</span><span>Start New Chat Room</span>`;
+            });
+        });
+
+        // Join an Existing Room (Connects directly to Host Peer)
+        joinRoomBtn.addEventListener('click', () => {
+            const code = parseRoomCode(joinCodeInput.value);
+            if (!code) {
+                showToast('Please enter a valid Room Code or URL.', '⚠️');
+                return;
+            }
+            nickname = getValidNickname();
+            joinRoomBtn.disabled = true;
+            joinRoomBtn.textContent = 'Joining...';
+
+            peer = new Peer();
+
+            peer.on('open', (id) => {
+                isHost = false;
+                myPeerId = id;
+                const conn = peer.connect(`viberoom-${code}`, { reliable: true });
+
+                const timeout = setTimeout(() => {
+                    if (!conn.open) {
+                        showToast('Room not found or host offline! Check the code.', '🔍');
+                        joinRoomBtn.disabled = false;
+                        joinRoomBtn.textContent = 'Join';
+                        peer.destroy();
+                    }
+                }, 7000);
+
+                conn.on('open', () => {
+                    clearTimeout(timeout);
+                    currentRoomId = code;
+                    participants = { [myPeerId]: nickname };
+                    setupConnection(conn);
+                    enterRoom(code);
+
+                    // Introduce self to host
+                    conn.send({ type: 'hello', nickname });
+
+                    joinRoomBtn.disabled = false;
+                    joinRoomBtn.textContent = 'Join';
+                });
+
+                conn.on('error', () => {
+                    clearTimeout(timeout);
+                    showToast('Failed to connect to room.', '❌');
+                    joinRoomBtn.disabled = false;
+                    joinRoomBtn.textContent = 'Join';
+                });
+            });
+
+            peer.on('error', (err) => {
+                console.error('Peer join error:', err);
+                showToast('Room not found! Check the code or start a new chat.', '🔍');
+                joinRoomBtn.disabled = false;
+                joinRoomBtn.textContent = 'Join';
+            });
+        });
+
+        // Enter Room UI
+        function enterRoom(roomId) {
+            try {
+                const shareRef = buildShareReference(roomId);
+                if (window.location.protocol.startsWith('http')) {
+                    window.history.replaceState({}, '', `#${roomId}`);
+                }
+                shareUrlBox.value = shareRef;
+            } catch (e) {
+                shareUrlBox.value = roomId;
+            }
+
+            displayRoomId.textContent = `#${roomId}`;
+            lobbyView.classList.add('hidden');
+            roomView.classList.remove('hidden');
+            updateParticipantsUI();
+            renderTicTacToe(tttState);
+            renderRPS(rpsState);
+        }
+
+        // Render Single Message Bubble
+        function appendMessageToUI(msg) {
+            const wrapper = document.createElement('div');
+            wrapper.className = 'message-anim';
+
+            if (msg.type === 'system') {
+                wrapper.innerHTML = `
+                    <div class="text-center my-2">
+                        <span class="inline-block bg-slate-800/90 text-slate-400 text-xs px-3 py-1 rounded-full border border-slate-700/60">
+                            ${escapeHtml(msg.text)}
+                        </span>
+                    </div>
+                `;
+            } else {
+                const isMe = msg.senderId === myPeerId;
+                const timeStr = msg.timestamp 
+                    ? new Date(msg.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+                    : '';
+
+                // Check if message is only 1-3 emojis for jumbo display
+                const isJumboEmoji = /^(\p{Emoji_Presentation}|\p{Extended_Pictographic}){1,3}$/u.test(msg.text.trim());
+
+                wrapper.className += ` flex flex-col ${isMe ? 'items-end' : 'items-start'}`;
+                wrapper.innerHTML = `
+                    <div class="flex items-baseline gap-2 mb-1 px-1">
+                        <span class="text-[11px] font-semibold ${isMe ? 'text-indigo-400' : 'text-purple-400'}">
+                            ${isMe ? 'You' : escapeHtml(msg.senderName || 'Friend')}
+                        </span>
+                        <span class="text-[10px] text-slate-500">${timeStr}</span>
+                    </div>
+                    <div class="${isJumboEmoji 
+                        ? 'text-4xl py-1 px-2' 
+                        : isMe 
+                            ? 'bg-indigo-600 text-white rounded-2xl rounded-tr-sm px-4 py-2.5 shadow-md' 
+                            : 'bg-slate-800 text-slate-100 border border-slate-700/80 rounded-2xl rounded-tl-sm px-4 py-2.5 shadow-md'
+                    } max-w-[80%] sm:max-w-md break-words text-sm leading-relaxed">
+                        ${escapeHtml(msg.text)}
+                    </div>
+                `;
+            }
+
+            chatMessages.appendChild(wrapper);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function escapeHtml(str) {
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        // Send Chat Message
+        function sendMessage(text) {
+            if (!currentRoomId || !text.trim()) return;
+            const cleanText = text.trim();
+            messageInput.value = '';
+
+            const msgObj = {
+                type: 'chat',
+                senderId: myPeerId,
+                senderName: nickname,
+                text: cleanText,
+                timestamp: Date.now()
+            };
+
+            appendMessageToUI(msgObj);
+            broadcast(msgObj);
+        }
+
+        chatForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            sendMessage(messageInput.value);
+        });
+
+        // Quick Emoji Buttons
+        document.querySelectorAll('.emoji-quick').forEach(btn => {
+            btn.addEventListener('click', () => {
+                sendMessage(btn.textContent);
+            });
+        });
+
+        // Copy Invite Code Buttons
+        document.getElementById('copy-link-btn').addEventListener('click', () => {
+            copyTextToClipboard(shareUrlBox.value, `Room invite`);
+        });
+        document.getElementById('inline-copy-btn').addEventListener('click', () => {
+            copyTextToClipboard(shareUrlBox.value, 'Room invite');
+        });
+
+        // Leave Room
+        document.getElementById('leave-room-btn').addEventListener('click', () => {
+            if (peer) {
+                peer.destroy();
+                peer = null;
+            }
+            connections = [];
+            currentRoomId = null;
+            roomView.classList.add('hidden');
+            lobbyView.classList.remove('hidden');
+            chatMessages.innerHTML = '';
+            try {
+                if (window.location.protocol.startsWith('http')) {
+                    window.history.replaceState({}, '', window.location.pathname);
+                }
+            } catch (e) {}
+        });
+
+        // ================= MINI-GAMES LOGIC =================
+
+        const gamesPanel = document.getElementById('games-panel');
+        document.getElementById('toggle-games-btn').addEventListener('click', () => {
+            gamesPanel.classList.toggle('hidden');
+        });
+        document.getElementById('close-games-btn').addEventListener('click', () => {
+            gamesPanel.classList.add('hidden');
+        });
+
+        // Game Tabs Switching
+        const tabTtt = document.getElementById('tab-ttt');
+        const tabRps = document.getElementById('tab-rps');
+        const gameTtt = document.getElementById('game-ttt');
+        const gameRps = document.getElementById('game-rps');
+
+        tabTtt.addEventListener('click', () => {
+            tabTtt.classList.replace('bg-slate-700', 'bg-indigo-600');
+            tabTtt.classList.replace('text-slate-300', 'text-white');
+            tabRps.classList.replace('bg-indigo-600', 'bg-slate-700');
+            tabRps.classList.replace('text-white', 'text-slate-300');
+            gameTtt.classList.remove('hidden');
+            gameRps.classList.add('hidden');
+        });
+
+        tabRps.addEventListener('click', () => {
+            tabRps.classList.replace('bg-slate-700', 'bg-indigo-600');
+            tabRps.classList.replace('text-slate-300', 'text-white');
+            tabTtt.classList.replace('bg-indigo-600', 'bg-slate-700');
+            tabTtt.classList.replace('text-white', 'text-slate-300');
+            gameRps.classList.remove('hidden');
+            gameTtt.classList.add('hidden');
+        });
+
+        // --- 1. TIC-TAC-TOE ---
+        const tttBoardEl = document.getElementById('ttt-board');
+        const tttStatusEl = document.getElementById('ttt-status');
+
+        function checkTttWinner(b) {
+            const lines = [
+                [0,1,2],[3,4,5],[6,7,8],
+                [0,3,6],[1,4,7],[2,5,8],
+                [0,4,8],[2,4,6]
+            ];
+            for (const [a, c, d] of lines) {
+                if (b[a] && b[a] === b[c] && b[a] === b[d]) return b[a];
+            }
+            if (!b.includes('')) return 'DRAW';
+            return '';
+        }
+
+        function renderTicTacToe(ttt) {
+            tttBoardEl.innerHTML = '';
+            ttt.board.forEach((cell, idx) => {
+                const btn = document.createElement('button');
+                btn.className = `w-14 h-14 sm:w-16 sm:h-16 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-2xl font-bold flex items-center justify-center transition ${
+                    cell === 'X' ? 'text-indigo-400' : cell === 'O' ? 'text-rose-400' : ''
+                }`;
+                btn.textContent = cell;
+                btn.disabled = Boolean(cell || ttt.winner);
+                btn.addEventListener('click', () => handleTttMove(idx));
+                tttBoardEl.appendChild(btn);
+            });
+
+            if (ttt.winner === 'DRAW') {
+                tttStatusEl.textContent = "🤝 It's a Draw!";
+            } else if (ttt.winner) {
+                tttStatusEl.textContent = `🏆 Player ${ttt.winner} Wins!`;
+            } else {
+                tttStatusEl.textContent = `Player ${ttt.turn}'s Turn`;
+            }
+        }
+
+        function handleTttMove(index) {
+            if (!currentRoomId) return;
+            if (tttState.board[index] || tttState.winner) return;
+
+            const newBoard = [...tttState.board];
+            newBoard[index] = tttState.turn;
+            const winner = checkTttWinner(newBoard);
+            const nextTurn = tttState.turn === 'X' ? 'O' : 'X';
+
+            tttState = { board: newBoard, turn: nextTurn, winner };
+            renderTicTacToe(tttState);
+            broadcast({ type: 'ttt_update', ttt: tttState });
+        }
+
+        document.getElementById('ttt-reset-btn').addEventListener('click', () => {
+            if (!currentRoomId) return;
+            tttState = { board: Array(9).fill(''), turn: 'X', winner: '' };
+            renderTicTacToe(tttState);
+            broadcast({ type: 'ttt_update', ttt: tttState });
+        });
+
+        // --- 2. ROCK PAPER SCISSORS ---
+        const rpsStatusEl = document.getElementById('rps-status');
+        const rpsResultBox = document.getElementById('rps-result-box');
+        const rpsResultText = document.getElementById('rps-result-text');
+        const moveEmojis = { rock: '✊', paper: '✋', scissors: '✌️' };
+
+        document.querySelectorAll('.rps-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                if (!currentRoomId) return;
+                const move = btn.dataset.move;
+                rpsState.moves[myPeerId] = move;
+                renderRPS(rpsState);
+                showToast(`You locked in ${moveEmojis[move]}!`, '🔒');
+
+                if (isHost) {
+                    broadcast({ type: 'rps_sync', rps: rpsState });
+                } else {
+                    broadcast({ type: 'rps_move', playerId: myPeerId, move });
+                }
+            });
+        });
+
+        function renderRPS(rps) {
+            const moves = rps.moves || {};
+            const playerIds = Object.keys(moves);
+            const myMove = moves[myPeerId];
+
+            if (playerIds.length === 0) {
+                rpsStatusEl.textContent = "Pick your move! Hidden until both players choose.";
+                rpsResultBox.classList.add('hidden');
+                rpsResultBox.classList.remove('flex');
+            } else if (playerIds.length === 1) {
+                rpsResultBox.classList.add('hidden');
+                rpsResultBox.classList.remove('flex');
+                if (myMove) {
+                    rpsStatusEl.textContent = `You chose ${moveEmojis[myMove]}. Waiting for friend...`;
+                } else {
+                    rpsStatusEl.textContent = `Your friend locked in a move! Your turn!`;
+                }
+            } else if (playerIds.length >= 2) {
+                const [p1, p2] = playerIds;
+                const m1 = moves[p1];
+                const m2 = moves[p2];
+                const n1 = participants[p1] || 'Player 1';
+                const n2 = participants[p2] || 'Player 2';
+
+                let outcome = "It's a Tie! 🤝";
+                if (
+                    (m1 === 'rock' && m2 === 'scissors') ||
+                    (m1 === 'paper' && m2 === 'rock') ||
+                    (m1 === 'scissors' && m2 === 'paper')
+                ) {
+                    outcome = `${n1} Wins! 🎉`;
+                } else if (m1 !== m2) {
+                    outcome = `${n2} Wins! 🎉`;
+                }
+
+                rpsStatusEl.textContent = outcome;
+                rpsResultText.textContent = `${n1}: ${moveEmojis[m1]}  vs  ${n2}: ${moveEmojis[m2]}`;
+                rpsResultBox.classList.remove('hidden');
+                rpsResultBox.classList.add('flex');
+            }
+        }
+
+        document.getElementById('rps-reset-btn').addEventListener('click', () => {
+            if (!currentRoomId) return;
+            rpsState = { moves: {} };
+            renderRPS(rpsState);
+            broadcast({ type: 'rps_sync', rps: rpsState });
+        });
+
+        // Boot app
+        initApp();
+    </script>
+</body>
+</html>
