@@ -178,6 +178,12 @@
                     <button id="tab-ludo" class="game-tab active px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white whitespace-nowrap transition">
                         🎲 Ludo 1v1
                     </button>
+                    <button id="tab-snakes" class="game-tab px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-700 text-slate-300 hover:bg-slate-600 whitespace-nowrap transition">
+                        🐍 Snakes & Ladders
+                    </button>
+                    <button id="tab-c4" class="game-tab px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-700 text-slate-300 hover:bg-slate-600 whitespace-nowrap transition">
+                        🔴🟡 Connect 4
+                    </button>
                     <button id="tab-ttt" class="game-tab px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-700 text-slate-300 hover:bg-slate-600 whitespace-nowrap transition">
                         ❌⭕ Tic-Tac-Toe
                     </button>
@@ -222,6 +228,51 @@
                     </div>
                     <p class="text-[11px] text-slate-400 leading-snug">
                         Roll <strong>6</strong> to bring a token out or get a bonus roll! Land on ★ stars for safety, or capture opponent tokens!
+                    </p>
+                </div>
+            </div>
+
+            <!-- 1v1 SNAKES & LADDERS GAME -->
+            <div id="game-snakes" class="hidden flex flex-col sm:flex-row items-center justify-center gap-4 py-1">
+                <div class="w-full max-w-[270px] sm:max-w-[290px] aspect-square bg-slate-950 rounded-2xl border-2 border-slate-700 p-1.5 shadow-xl shrink-0">
+                    <canvas id="snakes-canvas" class="w-full h-full rounded-xl block"></canvas>
+                </div>
+                <div class="flex flex-col items-center sm:items-start text-center sm:text-left max-w-xs w-full">
+                    <div class="flex items-center gap-2 mb-1">
+                        <span id="snakes-role-badge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/40">You: P1 🔵</span>
+                        <span id="snakes-score-badge" class="text-[11px] font-semibold text-slate-400">Pos: 🔵 1 • 🟣 1</span>
+                    </div>
+                    <p id="snakes-status" class="text-sm font-bold text-emerald-300 mb-2">P1's Turn — Roll to Climb!</p>
+                    <div class="flex items-center gap-3 mb-2">
+                        <button id="snakes-roll-btn" class="bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 disabled:opacity-40 text-white font-extrabold px-4 py-2.5 rounded-xl shadow-lg transition transform active:scale-95 flex items-center gap-2 text-xs sm:text-sm">
+                            <span id="snakes-dice-face" class="text-xl leading-none">🎲</span>
+                            <span>Roll Dice</span>
+                        </button>
+                        <button id="snakes-reset-btn" class="bg-slate-700 hover:bg-slate-600 text-slate-200 text-xs font-medium px-3 py-2.5 rounded-xl transition">
+                            🔄 Reset
+                        </button>
+                    </div>
+                    <p class="text-[11px] text-slate-400 leading-snug">
+                        Race to tile <strong>100</strong>! Climb 🪜 golden ladders for shortcuts and watch out for 🐍 sneaky snakes!
+                    </p>
+                </div>
+            </div>
+
+            <!-- 1v1 CONNECT 4 GAME -->
+            <div id="game-c4" class="hidden flex flex-col sm:flex-row items-center justify-center gap-4 py-1">
+                <div class="w-full max-w-[290px] sm:max-w-[320px] aspect-[7/6] bg-blue-950 rounded-2xl border-2 border-blue-500/40 p-1.5 shadow-xl shrink-0">
+                    <canvas id="c4-canvas" class="w-full h-full rounded-xl cursor-pointer block"></canvas>
+                </div>
+                <div class="flex flex-col items-center sm:items-start text-center sm:text-left max-w-xs w-full">
+                    <div class="flex items-center gap-2 mb-1">
+                        <span id="c4-role-badge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/40">You: Red 🔴</span>
+                    </div>
+                    <p id="c4-status" class="text-sm font-bold text-amber-300 mb-2">Red's Turn — Tap a Column!</p>
+                    <button id="c4-reset-btn" class="bg-slate-700 hover:bg-slate-600 text-slate-200 text-xs font-medium px-4 py-2.5 rounded-xl transition mb-2">
+                        🔄 New Match
+                    </button>
+                    <p class="text-[11px] text-slate-400 leading-snug">
+                        Tap any of the <strong>7 columns</strong> to drop your disc. Connect <strong>4 in a row</strong> horizontally, vertically, or diagonally to win!
                     </p>
                 </div>
             </div>
@@ -482,6 +533,8 @@
         let rpsState = { moves: {} };
         let pollsState = {}; // { pollId: { id, creator, question, optA, optB, votes: { peerId: 'A'|'B' } } }
         let ludoState = createInitialLudoState();
+        let snakesState = createInitialSnakesState();
+        let c4State = createInitialC4State();
 
         let typingTimeout = null;
         let lastTypingSent = 0;
@@ -498,6 +551,24 @@
                     yellow: [-1, -1, -1, -1]
                 },
                 winner: ''
+            };
+        }
+
+        function createInitialSnakesState() {
+            return {
+                turn: 'p1', // 'p1' (Host) or 'p2' (Guest)
+                dice: null,
+                pos: { p1: 1, p2: 1 },
+                winner: ''
+            };
+        }
+
+        function createInitialC4State() {
+            return {
+                board: Array.from({ length: 6 }, () => Array(7).fill('')), // 6 rows x 7 cols ('R' or 'Y')
+                turn: 'R', // 'R' (Host) or 'Y' (Guest)
+                winner: '',
+                winCells: []
             };
         }
 
@@ -628,6 +699,55 @@
                     gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
                     osc.start(now);
                     osc.stop(now + 0.1);
+                    return;
+                }
+
+                if (type === 'drop') {
+                    // Crisp Connect-4 disc drop clack
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(620, now);
+                    osc.frequency.exponentialRampToValueAtTime(190, now + 0.11);
+                    gain.gain.setValueAtTime(0.2, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+                    osc.start(now);
+                    osc.stop(now + 0.12);
+                    return;
+                }
+
+                if (type === 'ladder') {
+                    // Ascending ladder climb arpeggio
+                    [392, 494, 587, 784, 988].forEach((freq, i) => {
+                        const osc = ctx.createOscillator();
+                        const gain = ctx.createGain();
+                        osc.connect(gain);
+                        gain.connect(ctx.destination);
+                        osc.type = 'triangle';
+                        osc.frequency.setValueAtTime(freq, now + i * 0.06);
+                        gain.gain.setValueAtTime(0.15, now + i * 0.06);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.06 + 0.18);
+                        osc.start(now + i * 0.06);
+                        osc.stop(now + i * 0.06 + 0.18);
+                    });
+                    return;
+                }
+
+                if (type === 'snake') {
+                    // Funny descending slide whistle!
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(880, now);
+                    osc.frequency.exponentialRampToValueAtTime(140, now + 0.55);
+                    gain.gain.setValueAtTime(0.2, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.58);
+                    osc.start(now);
+                    osc.stop(now + 0.58);
                     return;
                 }
 
@@ -951,7 +1071,9 @@
                         ttt: tttState,
                         rps: rpsState,
                         polls: pollsState,
-                        ludo: ludoState
+                        ludo: ludoState,
+                        snakes: snakesState,
+                        c4: c4State
                     });
                     broadcast({ type: 'participants_update', participants });
                 }
@@ -965,6 +1087,8 @@
                 tttState = data.ttt || tttState;
                 rpsState = data.rps || rpsState;
                 ludoState = data.ludo || ludoState;
+                snakesState = data.snakes || snakesState;
+                c4State = data.c4 || c4State;
                 if (data.polls) {
                     Object.values(data.polls).forEach(poll => {
                         if (!pollsState[poll.id]) {
@@ -978,6 +1102,8 @@
                 renderTicTacToe(tttState);
                 renderRPS(rpsState);
                 renderLudoBoard();
+                renderSnakesBoard();
+                renderC4Board();
             } else if (data.type === 'leave_room') {
                 const leftName = participants[data.peerId] || data.nickname || 'A friend';
                 if (participants[data.peerId]) {
@@ -1022,6 +1148,26 @@
                 if (data.sfx) playChime(data.sfx);
                 if (data.toast) showToast(data.toast, '🎲');
                 renderLudoBoard();
+                if (isHost) {
+                    connections.forEach(c => {
+                        if (c.peer !== senderConn.peer && c.open) c.send(data);
+                    });
+                }
+            } else if (data.type === 'snakes_sync') {
+                snakesState = data.snakes;
+                if (data.sfx) playChime(data.sfx);
+                if (data.toast) showToast(data.toast, '🐍');
+                renderSnakesBoard();
+                if (isHost) {
+                    connections.forEach(c => {
+                        if (c.peer !== senderConn.peer && c.open) c.send(data);
+                    });
+                }
+            } else if (data.type === 'c4_sync') {
+                c4State = data.c4;
+                if (data.sfx) playChime(data.sfx);
+                if (data.toast) showToast(data.toast, '🔴');
+                renderC4Board();
                 if (isHost) {
                     connections.forEach(c => {
                         if (c.peer !== senderConn.peer && c.open) c.send(data);
@@ -1195,6 +1341,8 @@
             tttState = { board: Array(9).fill(''), turn: 'X', winner: '' };
             rpsState = { moves: {} };
             ludoState = createInitialLudoState();
+            snakesState = createInitialSnakesState();
+            c4State = createInitialC4State();
 
             if (localChannel) localChannel.close();
             localChannel = new BroadcastChannel(`viberoom-${roomId}`);
@@ -1283,6 +1431,8 @@
                 rpsState = { moves: {} };
                 pollsState = {};
                 ludoState = createInitialLudoState();
+                snakesState = createInitialSnakesState();
+                c4State = createInitialC4State();
 
                 connectWssRelay(newRoomId, true);
 
@@ -1471,6 +1621,8 @@
 
             updateParticipantsUI();
             renderLudoBoard();
+            renderSnakesBoard();
+            renderC4Board();
             renderTicTacToe(tttState);
             renderRPS(rpsState);
         }
@@ -1784,6 +1936,8 @@
 
         // Game Tabs Switching
         const tabLudo = document.getElementById('tab-ludo');
+        const tabSnakes = document.getElementById('tab-snakes');
+        const tabC4 = document.getElementById('tab-c4');
         const tabTtt = document.getElementById('tab-ttt');
         const tabRps = document.getElementById('tab-rps');
         const tabDraw = document.getElementById('tab-draw');
@@ -1792,6 +1946,8 @@
         const tabTap = document.getElementById('tab-tap');
 
         const gameLudo = document.getElementById('game-ludo');
+        const gameSnakes = document.getElementById('game-snakes');
+        const gameC4 = document.getElementById('game-c4');
         const gameTtt = document.getElementById('game-ttt');
         const gameRps = document.getElementById('game-rps');
         const gameDraw = document.getElementById('game-draw');
@@ -1800,11 +1956,11 @@
         const gameTap = document.getElementById('game-tap');
 
         function switchGameTab(activeTab, activePanel) {
-            [tabLudo, tabTtt, tabRps, tabDraw, tabTod, tabVibe, tabTap].forEach(t => {
+            [tabLudo, tabSnakes, tabC4, tabTtt, tabRps, tabDraw, tabTod, tabVibe, tabTap].forEach(t => {
                 t.classList.remove('bg-indigo-600', 'text-white');
                 t.classList.add('bg-slate-700', 'text-slate-300');
             });
-            [gameLudo, gameTtt, gameRps, gameDraw, gameTod, gameVibe, gameTap].forEach(p => p.classList.add('hidden'));
+            [gameLudo, gameSnakes, gameC4, gameTtt, gameRps, gameDraw, gameTod, gameVibe, gameTap].forEach(p => p.classList.add('hidden'));
 
             activeTab.classList.remove('bg-slate-700', 'text-slate-300');
             activeTab.classList.add('bg-indigo-600', 'text-white');
@@ -1812,12 +1968,18 @@
 
             if (activePanel === gameLudo) {
                 renderLudoBoard();
+            } else if (activePanel === gameSnakes) {
+                renderSnakesBoard();
+            } else if (activePanel === gameC4) {
+                renderC4Board();
             } else if (activePanel === gameDraw) {
                 resizeDoodleCanvas();
             }
         }
 
         tabLudo.addEventListener('click', () => switchGameTab(tabLudo, gameLudo));
+        tabSnakes.addEventListener('click', () => switchGameTab(tabSnakes, gameSnakes));
+        tabC4.addEventListener('click', () => switchGameTab(tabC4, gameC4));
         tabTtt.addEventListener('click', () => switchGameTab(tabTtt, gameTtt));
         tabRps.addEventListener('click', () => switchGameTab(tabRps, gameRps));
         tabDraw.addEventListener('click', () => switchGameTab(tabDraw, gameDraw));
@@ -2173,9 +2335,343 @@
             broadcast({ type: 'ludo_sync', ludo: ludoState });
         });
 
+        // --- 0B. 1v1 SNAKES & LADDERS ---
+        const snakesCanvas = document.getElementById('snakes-canvas');
+        const snakesCtx = snakesCanvas.getContext('2d');
+        const snakesRollBtn = document.getElementById('snakes-roll-btn');
+        const snakesDiceFace = document.getElementById('snakes-dice-face');
+        const snakesStatusEl = document.getElementById('snakes-status');
+        const snakesRoleBadge = document.getElementById('snakes-role-badge');
+        const snakesScoreBadge = document.getElementById('snakes-score-badge');
+
+        const LADDERS_MAP = {
+            4: 25, 13: 46, 33: 49, 42: 63, 50: 69, 62: 81, 74: 92
+        };
+        const SNAKES_MAP = {
+            27: 5, 40: 3, 43: 18, 54: 31, 66: 45, 76: 58, 89: 53, 99: 41
+        };
+
+        function getSnakesTileCenter(num, cell) {
+            const idx = Math.max(0, Math.min(99, num - 1));
+            const rowFromBottom = Math.floor(idx / 10);
+            const colInRow = idx % 10;
+            const col = rowFromBottom % 2 === 0 ? colInRow : 9 - colInRow;
+            const row = 9 - rowFromBottom;
+            return [(col + 0.5) * cell, (row + 0.5) * cell];
+        }
+
+        function renderSnakesBoard() {
+            const rect = snakesCanvas.parentElement.getBoundingClientRect();
+            const size = Math.max(220, Math.floor(rect.width - 12));
+            const dpr = window.devicePixelRatio || 1;
+            snakesCanvas.width = size * dpr;
+            snakesCanvas.height = size * dpr;
+            snakesCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+            const cell = size / 10;
+            snakesCtx.clearRect(0, 0, size, size);
+
+            // Draw 10x10 Boustrophedon Numbered Grid
+            const tileColors = ['#1e293b', '#0f172a', '#1e1b4b', '#172554'];
+            for (let num = 1; num <= 100; num++) {
+                const [cx, cy] = getSnakesTileCenter(num, cell);
+                const x0 = cx - cell / 2;
+                const y0 = cy - cell / 2;
+                snakesCtx.fillStyle = num === 100 ? '#ca8a04' : tileColors[(num + Math.floor((num - 1) / 10)) % tileColors.length];
+                snakesCtx.fillRect(x0, y0, cell, cell);
+                snakesCtx.strokeStyle = 'rgba(148, 163, 184, 0.18)';
+                snakesCtx.lineWidth = 1;
+                snakesCtx.strokeRect(x0, y0, cell, cell);
+
+                snakesCtx.fillStyle = num === 100 ? '#ffffff' : 'rgba(226, 232, 240, 0.55)';
+                snakesCtx.font = `600 ${Math.max(8, Math.floor(cell * 0.34))}px Inter, sans-serif`;
+                snakesCtx.textAlign = 'left';
+                snakesCtx.textBaseline = 'top';
+                snakesCtx.fillText(num === 100 ? '👑' : String(num), x0 + 2.5, y0 + 2);
+            }
+
+            // Draw Golden Ladders
+            Object.entries(LADDERS_MAP).forEach(([start, end]) => {
+                const [x1, y1] = getSnakesTileCenter(Number(start), cell);
+                const [x2, y2] = getSnakesTileCenter(Number(end), cell);
+                const angle = Math.atan2(y2 - y1, x2 - x1);
+                const perpX = Math.cos(angle + Math.PI / 2) * (cell * 0.16);
+                const perpY = Math.sin(angle + Math.PI / 2) * (cell * 0.16);
+
+                snakesCtx.strokeStyle = '#fbbf24';
+                snakesCtx.lineWidth = 2.5;
+                snakesCtx.beginPath();
+                snakesCtx.moveTo(x1 + perpX, y1 + perpY);
+                snakesCtx.lineTo(x2 + perpX, y2 + perpY);
+                snakesCtx.moveTo(x1 - perpX, y1 - perpY);
+                snakesCtx.lineTo(x2 - perpX, y2 - perpY);
+                snakesCtx.stroke();
+
+                const dist = Math.hypot(x2 - x1, y2 - y1);
+                const rungs = Math.max(3, Math.floor(dist / (cell * 0.45)));
+                for (let r = 1; r < rungs; r++) {
+                    const t = r / rungs;
+                    const rx = x1 + (x2 - x1) * t;
+                    const ry = y1 + (y2 - y1) * t;
+                    snakesCtx.beginPath();
+                    snakesCtx.moveTo(rx + perpX, ry + perpY);
+                    snakesCtx.lineTo(rx - perpX, ry - perpY);
+                    snakesCtx.stroke();
+                }
+            });
+
+            // Draw Wavy Snakes
+            Object.entries(SNAKES_MAP).forEach(([head, tail]) => {
+                const [x1, y1] = getSnakesTileCenter(Number(head), cell);
+                const [x2, y2] = getSnakesTileCenter(Number(tail), cell);
+                const midX = (x1 + x2) / 2 + (y1 - y2) * 0.22;
+                const midY = (y1 + y2) / 2 + (x2 - x1) * 0.22;
+
+                snakesCtx.strokeStyle = '#fb7185';
+                snakesCtx.lineWidth = 3.5;
+                snakesCtx.lineCap = 'round';
+                snakesCtx.beginPath();
+                snakesCtx.moveTo(x1, y1);
+                snakesCtx.quadraticCurveTo(midX, midY, x2, y2);
+                snakesCtx.stroke();
+
+                // Snake head dot
+                snakesCtx.fillStyle = '#e11d48';
+                snakesCtx.beginPath();
+                snakesCtx.arc(x1, y1, cell * 0.22, 0, Math.PI * 2);
+                snakesCtx.fill();
+            });
+
+            // Draw Player Tokens
+            const [p1x, p1y] = getSnakesTileCenter(snakesState.pos.p1, cell);
+            const [p2x, p2y] = getSnakesTileCenter(snakesState.pos.p2, cell);
+            const sameTile = snakesState.pos.p1 === snakesState.pos.p2;
+
+            const drawPlayerPin = (px, py, fill, stroke) => {
+                snakesCtx.fillStyle = fill;
+                snakesCtx.beginPath();
+                snakesCtx.arc(px, py, cell * 0.28, 0, Math.PI * 2);
+                snakesCtx.fill();
+                snakesCtx.strokeStyle = stroke;
+                snakesCtx.lineWidth = 2;
+                snakesCtx.stroke();
+            };
+
+            drawPlayerPin(p1x - (sameTile ? cell * 0.14 : 0), p1y, '#38bdf8', '#ffffff');
+            drawPlayerPin(p2x + (sameTile ? cell * 0.14 : 0), p2y, '#c084fc', '#ffffff');
+
+            // Update UI labels
+            const myRole = isHost ? 'p1' : 'p2';
+            snakesRoleBadge.textContent = isHost ? 'You: P1 🔵' : 'You: P2 🟣';
+            snakesScoreBadge.textContent = `Pos: 🔵 ${snakesState.pos.p1} • 🟣 ${snakesState.pos.p2}`;
+            snakesDiceFace.textContent = DICE_EMOJIS[snakesState.dice || 0];
+
+            if (snakesState.winner) {
+                const wName = snakesState.winner === 'p1' ? 'P1 🔵' : 'P2 🟣';
+                snakesStatusEl.textContent = `👑 ${wName} Reached 100 & Won!`;
+                snakesRollBtn.disabled = true;
+            } else {
+                const isMyTurn = snakesState.turn === myRole;
+                snakesStatusEl.textContent = isMyTurn
+                    ? `Your Turn (${isHost ? 'P1 🔵' : 'P2 🟣'}) — Roll Dice!`
+                    : `Waiting for ${snakesState.turn === 'p1' ? 'P1 🔵' : 'P2 🟣'}...`;
+                snakesRollBtn.disabled = !isMyTurn;
+            }
+        }
+
+        snakesRollBtn.addEventListener('click', () => {
+            if (!currentRoomId || snakesState.winner) return;
+            const myRole = isHost ? 'p1' : 'p2';
+            if (snakesState.turn !== myRole) return;
+
+            const roll = Math.floor(Math.random() * 6) + 1;
+            snakesState.dice = roll;
+            snakesDiceFace.classList.remove('dice-roll-anim');
+            void snakesDiceFace.offsetWidth;
+            snakesDiceFace.classList.add('dice-roll-anim');
+
+            let current = snakesState.pos[myRole];
+            let next = current + roll <= 100 ? current + roll : current;
+            let sfx = 'hop';
+            let toast = '';
+
+            if (LADDERS_MAP[next]) {
+                const dest = LADDERS_MAP[next];
+                toast = `🪜 Ladder boost! ${next} → ${dest}`;
+                next = dest;
+                sfx = 'ladder';
+            } else if (SNAKES_MAP[next]) {
+                const dest = SNAKES_MAP[next];
+                toast = `🐍 Oops! Snake bit at ${next} → ${dest}`;
+                next = dest;
+                sfx = 'snake';
+            }
+
+            snakesState.pos[myRole] = next;
+
+            if (next === 100) {
+                snakesState.winner = myRole;
+                sfx = 'win';
+                toast = `👑 ${myRole === 'p1' ? 'P1 🔵' : 'P2 🟣'} wins Snakes & Ladders!`;
+            } else if (roll !== 6) {
+                snakesState.turn = myRole === 'p1' ? 'p2' : 'p1';
+            } else {
+                toast = toast || `🎲 Rolled a 6! Bonus roll!`;
+            }
+
+            playChime(sfx);
+            if (toast) showToast(toast, '🐍');
+            renderSnakesBoard();
+            broadcast({ type: 'snakes_sync', snakes: snakesState, sfx, toast });
+        });
+
+        document.getElementById('snakes-reset-btn').addEventListener('click', () => {
+            if (!currentRoomId) return;
+            snakesState = createInitialSnakesState();
+            renderSnakesBoard();
+            broadcast({ type: 'snakes_sync', snakes: snakesState });
+        });
+
+        // --- 0C. 1v1 CONNECT 4 ---
+        const c4Canvas = document.getElementById('c4-canvas');
+        const c4Ctx = c4Canvas.getContext('2d');
+        const c4StatusEl = document.getElementById('c4-status');
+        const c4RoleBadge = document.getElementById('c4-role-badge');
+
+        function checkC4Winner(board) {
+            const rows = 6, cols = 7;
+            const dirs = [[0,1],[1,0],[1,1],[1,-1]];
+            for (let r = 0; r < rows; r++) {
+                for (let c = 0; c < cols; c++) {
+                    const p = board[r][c];
+                    if (!p) continue;
+                    for (const [dr, dc] of dirs) {
+                        const cells = [[r, c]];
+                        for (let k = 1; k < 4; k++) {
+                            const nr = r + dr * k, nc = c + dc * k;
+                            if (nr >= 0 && nr < rows && nc >= 0 && nc < cols && board[nr][nc] === p) {
+                                cells.push([nr, nc]);
+                            }
+                        }
+                        if (cells.length === 4) return { winner: p, winCells: cells };
+                    }
+                }
+            }
+            const isFull = board.every(row => row.every(cell => cell !== ''));
+            return isFull ? { winner: 'DRAW', winCells: [] } : { winner: '', winCells: [] };
+        }
+
+        function renderC4Board() {
+            const rect = c4Canvas.parentElement.getBoundingClientRect();
+            const w = Math.max(240, Math.floor(rect.width - 12));
+            const h = Math.floor((w * 6) / 7);
+            const dpr = window.devicePixelRatio || 1;
+            c4Canvas.width = w * dpr;
+            c4Canvas.height = h * dpr;
+            c4Ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+            const cellW = w / 7;
+            const cellH = h / 6;
+            const radius = Math.min(cellW, cellH) * 0.38;
+
+            c4Ctx.fillStyle = '#1d4ed8';
+            c4Ctx.fillRect(0, 0, w, h);
+
+            const winSet = new Set((c4State.winCells || []).map(([r, c]) => `${r},${c}`));
+
+            for (let r = 0; r < 6; r++) {
+                for (let c = 0; c < 7; c++) {
+                    const cx = (c + 0.5) * cellW;
+                    const cy = (r + 0.5) * cellH;
+                    const val = c4State.board[r][c];
+
+                    c4Ctx.beginPath();
+                    c4Ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+                    if (val === 'R') {
+                        c4Ctx.fillStyle = '#fb7185';
+                    } else if (val === 'Y') {
+                        c4Ctx.fillStyle = '#facc15';
+                    } else {
+                        c4Ctx.fillStyle = '#0f172a';
+                    }
+                    c4Ctx.fill();
+
+                    if (winSet.has(`${r},${c}`)) {
+                        c4Ctx.strokeStyle = '#ffffff';
+                        c4Ctx.lineWidth = 3.5;
+                        c4Ctx.stroke();
+                    }
+                }
+            }
+
+            const myDisc = isHost ? 'R' : 'Y';
+            c4RoleBadge.textContent = isHost ? 'You: Red 🔴' : 'You: Yellow 🟡';
+            c4RoleBadge.className = isHost
+                ? 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/40'
+                : 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40';
+
+            if (c4State.winner === 'DRAW') {
+                c4StatusEl.textContent = "🤝 Board Full — It's a Draw!";
+            } else if (c4State.winner) {
+                const winLabel = c4State.winner === 'R' ? 'Red 🔴' : 'Yellow 🟡';
+                c4StatusEl.textContent = `🏆 ${winLabel} Connected 4 & Won!`;
+            } else {
+                const isMyTurn = c4State.turn === myDisc;
+                c4StatusEl.textContent = isMyTurn
+                    ? `Your Turn (${myDisc === 'R' ? 'Red 🔴' : 'Yellow 🟡'}) — Tap Column!`
+                    : `Friend's Turn (${c4State.turn === 'R' ? 'Red 🔴' : 'Yellow 🟡'})...`;
+            }
+        }
+
+        c4Canvas.addEventListener('click', (e) => {
+            if (!currentRoomId || c4State.winner) return;
+            const myDisc = isHost ? 'R' : 'Y';
+            const hasFriend = Object.keys(participants).length > 1;
+            if (hasFriend && c4State.turn !== myDisc) {
+                showToast("Wait for your friend's turn!", '⏳');
+                return;
+            }
+
+            const rect = c4Canvas.getBoundingClientRect();
+            const col = Math.floor(((e.clientX - rect.left) / rect.width) * 7);
+            if (col < 0 || col > 6) return;
+
+            let targetRow = -1;
+            for (let r = 5; r >= 0; r--) {
+                if (!c4State.board[r][col]) {
+                    targetRow = r;
+                    break;
+                }
+            }
+            if (targetRow === -1) {
+                showToast('Column is full!', '⚠️');
+                return;
+            }
+
+            c4State.board[targetRow][col] = c4State.turn;
+            const result = checkC4Winner(c4State.board);
+            c4State.winner = result.winner;
+            c4State.winCells = result.winCells;
+            c4State.turn = c4State.turn === 'R' ? 'Y' : 'R';
+
+            const sfx = result.winner && result.winner !== 'DRAW' ? 'win' : 'drop';
+            playChime(sfx);
+            renderC4Board();
+            broadcast({ type: 'c4_sync', c4: c4State, sfx });
+        });
+
+        document.getElementById('c4-reset-btn').addEventListener('click', () => {
+            if (!currentRoomId) return;
+            c4State = createInitialC4State();
+            renderC4Board();
+            broadcast({ type: 'c4_sync', c4: c4State });
+        });
+
         window.addEventListener('resize', () => {
-            if (!gamesPanel.classList.contains('hidden') && !gameLudo.classList.contains('hidden')) {
-                renderLudoBoard();
+            if (!gamesPanel.classList.contains('hidden')) {
+                if (!gameLudo.classList.contains('hidden')) renderLudoBoard();
+                if (!gameSnakes.classList.contains('hidden')) renderSnakesBoard();
+                if (!gameC4.classList.contains('hidden')) renderC4Board();
             }
             if (!gameDraw.classList.contains('hidden')) {
                 resizeDoodleCanvas();
