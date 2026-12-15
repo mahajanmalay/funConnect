@@ -6,6 +6,7 @@
     <title>VibeRoom — Instant Friend Chat & Mini-Games</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+    <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
         body {
@@ -354,8 +355,9 @@
 
     <!-- Serverless Peer-to-Peer WebRTC Logic (PeerJS + Sandbox Fallback) -->
     <script>
-        // PeerJS & Room State (100% Serverless P2P + Local BroadcastChannel Fallback)
+        // PeerJS & Room State (100% Serverless P2P + Cloud WSS Relay + Local Fallback)
         let peer = null;
+        let mqttClient = null; // Cross-network WSS relay fallback for strict mobile CGNAT/firewalls
         let localChannel = null; // Used automatically if WebSockets are blocked by sandbox CSP
         let useLocalFallback = false;
         let connections = []; // Active data connections to friends
@@ -374,21 +376,16 @@
         let peerInitFailed = false;
         let ghostMode = false;
 
-        // Multi-port STUN + TURN config (includes TCP 443 to bypass strict mobile carrier & Wi-Fi firewalls)
+        // Multi-port STUN + TURN config
         const rtcConfig = {
             iceCandidatePoolSize: 10,
             iceServers: [
                 { urls: 'stun:stun.l.google.com:19302' },
                 { urls: 'stun:stun1.l.google.com:19302' },
-                { urls: 'stun:stun2.l.google.com:19302' },
-                { urls: 'stun:global.stun.twilio.com:3478' },
+                { urls: 'stun:stun.cloudflare.com:3478' },
+                { urls: 'stun:stun.nextcloud.com:443' },
                 {
                     urls: 'turn:openrelay.metered.ca:80',
-                    username: 'openrelayproject',
-                    credential: 'openrelayproject'
-                },
-                {
-                    urls: 'turn:openrelay.metered.ca:443',
                     username: 'openrelayproject',
                     credential: 'openrelayproject'
                 },
@@ -396,16 +393,6 @@
                     urls: 'turn:openrelay.metered.ca:443?transport=tcp',
                     username: 'openrelayproject',
                     credential: 'openrelayproject'
-                },
-                {
-                    urls: 'turn:a.relay.metered.ca:80',
-                    username: 'e8dd65b92f62d3e365b807c9',
-                    credential: 'uWdWNmkhvyqTEAcO'
-                },
-                {
-                    urls: 'turn:a.relay.metered.ca:443?transport=tcp',
-                    username: 'e8dd65b92f62d3e365b807c9',
-                    credential: 'uWdWNmkhvyqTEAcO'
                 }
             ]
         };
@@ -559,26 +546,114 @@
                     chatMessages.scrollTop = chatMessages.scrollHeight;
                 });
             }
+
+            // Reconnect signaling immediately when user switches back from WhatsApp/Messages on mobile
+            document.addEventListener('visibilitychange', () => {
+                if (document.visibilityState === 'visible' && currentRoomId) {
+                    if (peer && peer.disconnected && !peer.destroyed) {
+                        try { peer.reconnect(); } catch (e) {}
+                    }
+                    if (mqttClient && !mqttClient.connected) {
+                        try { mqttClient.reconnect(); } catch (e) {}
+                    }
+                }
+            });
         }
 
         function getValidNickname() {
-            let val = nicknameInput.value.trim();
-            if (!val) {
-                val = 'Friend_' + Math.floor(100 + Math.random() * 900);
-                nicknameInput.value = val;
-            }
-            return val;
+            const val = nicknameInput.value.trim();
+            if (val) return val;
+            const randomNames = ['Panda', 'Rocket', 'Ninja', 'Sparky', 'Pixel', 'Mochi', 'Cosmo'];
+            return randomNames[Math.floor(Math.random() * randomNames.length)];
         }
 
-        // Broadcast data to all connected peers
+        // Broadcast data to all connected peers (via WebRTC P2P + WSS Relay)
         function broadcast(payload) {
             if (useLocalFallback && localChannel) {
                 localChannel.postMessage({ ...payload, _senderPeerId: myPeerId });
                 return;
             }
+            const sentPeers = new Set();
             connections.forEach(conn => {
                 if (conn.open) {
                     conn.send(payload);
+                    sentPeers.add(conn.peer);
+                }
+            });
+            // Also publish over WSS relay so friends behind strict mobile carrier CGNAT receive it instantly
+            if (mqttClient && mqttClient.connected && currentRoomId) {
+                mqttClient.publish(
+                    `viberoom/v1/${currentRoomId}`,
+                    JSON.stringify({ ...payload, _senderPeerId: myPeerId, _fromHost: isHost })
+                );
+            }
+        }
+
+        // Connect Cross-Network WSS Relay (Bypasses strict 4G/5G carrier CGNAT automatically)
+        function connectWssRelay(roomId, hostMode, onReady) {
+            if (typeof mqtt === 'undefined') {
+                if (onReady) onReady(false);
+                return;
+            }
+            if (mqttClient) {
+                try { mqttClient.end(true); } catch (e) {}
+            }
+            const topic = `viberoom/v1/${roomId}`;
+            mqttClient = mqtt.connect('wss://broker.emqx.io:8084/mqtt', {
+                clientId: `vr_${myPeerId}_${Math.random().toString(16).slice(2, 6)}`,
+                clean: true,
+                reconnectPeriod: 2000,
+                connectTimeout: 8000
+            });
+
+            let readyFired = false;
+            mqttClient.on('connect', () => {
+                mqttClient.subscribe(topic, () => {
+                    if (!readyFired) {
+                        readyFired = true;
+                        if (onReady) onReady(true);
+                    }
+                    if (!hostMode) {
+                        // Announce arrival over WSS relay
+                        mqttClient.publish(topic, JSON.stringify({
+                            type: 'hello',
+                            nickname,
+                            _senderPeerId: myPeerId
+                        }));
+                    }
+                });
+            });
+
+            mqttClient.on('message', (_topic, messageBuf) => {
+                try {
+                    const data = JSON.parse(messageBuf.toString());
+                    if (!data || data._senderPeerId === myPeerId) return;
+                    // Ignore duplicate delivery if already connected via direct WebRTC to this peer
+                    const hasDirectWebRtc = connections.some(c => c.peer === data._senderPeerId && c.open);
+                    if (hasDirectWebRtc) return;
+
+                    const relayConn = {
+                        peer: data._senderPeerId,
+                        open: true,
+                        send: (reply) => {
+                            if (mqttClient && mqttClient.connected) {
+                                mqttClient.publish(topic, JSON.stringify({
+                                    ...reply,
+                                    _senderPeerId: myPeerId,
+                                    _targetPeerId: data._senderPeerId
+                                }));
+                            }
+                        }
+                    };
+                    if (data._targetPeerId && data._targetPeerId !== myPeerId) return;
+                    handleIncomingData(data, relayConn);
+                } catch (e) {}
+            });
+
+            mqttClient.on('error', () => {
+                if (!readyFired) {
+                    readyFired = true;
+                    if (onReady) onReady(false);
                 }
             });
         }
@@ -740,11 +815,15 @@
             }
         }
 
-        // Cleanly reset any active PeerJS instance
+        // Cleanly reset any active PeerJS & WSS instances
         function cleanupPeer() {
             if (peer) {
                 try { peer.destroy(); } catch (e) {}
                 peer = null;
+            }
+            if (mqttClient) {
+                try { mqttClient.end(true); } catch (e) {}
+                mqttClient = null;
             }
             if (localChannel) {
                 try { localChannel.close(); } catch (e) {}
@@ -883,6 +962,9 @@
                 rpsState = { moves: {} };
                 pollsState = {};
 
+                // Also open WSS cross-network relay so friends on 4G/5G carrier NAT can join seamlessly
+                connectWssRelay(newRoomId, true);
+
                 enterRoom(newRoomId);
                 appendMessageToUI({
                     type: 'system',
@@ -963,52 +1045,68 @@
             peer.on('open', (id) => {
                 isHost = false;
                 myPeerId = id;
+                let joinedRoom = false;
+
+                const finishJoin = (viaRelay = false) => {
+                    if (joinedRoom) return;
+                    joinedRoom = true;
+                    currentRoomId = code;
+                    participants = { [myPeerId]: nickname };
+                    pollsState = {};
+                    enterRoom(code);
+                    joinRoomBtn.disabled = false;
+                    joinRoomBtn.textContent = 'Join';
+                    if (viaRelay) {
+                        const badgeText = document.getElementById('online-badge-text');
+                        if (badgeText) badgeText.textContent = 'Online Relay';
+                    }
+                };
+
+                // Start WSS cross-network relay in parallel so strict mobile CGNAT connects within ~2 seconds
+                connectWssRelay(code, false, (relayOk) => {
+                    if (relayOk) {
+                        setTimeout(() => {
+                            if (!joinedRoom) finishJoin(true);
+                        }, 1800);
+                    }
+                });
+
                 const conn = peer.connect(`viberoom-${code}`, { reliable: true });
 
                 const timeout = setTimeout(() => {
-                    if (!conn.open) {
-                        const iceState = conn.peerConnection ? conn.peerConnection.iceConnectionState : 'unknown';
-                        const msg = (iceState === 'checking' || iceState === 'failed')
-                            ? 'Cross-network firewall blocked connection! Try turning off VPN or switching network.'
-                            : 'Host unreachable! Make sure friend keeps their room tab open.';
-                        showToast(msg, '🛡️');
+                    if (!joinedRoom && !conn.open) {
+                        showToast('Host unreachable! Make sure your friend keeps their room tab open.', '🔍');
                         joinRoomBtn.disabled = false;
                         joinRoomBtn.textContent = 'Join';
                         cleanupPeer();
                     }
-                }, 15000);
+                }, 12000);
 
                 conn.on('open', () => {
                     clearTimeout(timeout);
-                    currentRoomId = code;
-                    participants = { [myPeerId]: nickname };
-                    pollsState = {};
                     setupConnection(conn);
-                    enterRoom(code);
-
-                    // Introduce self to host
+                    finishJoin(false);
+                    // Introduce self to host via direct WebRTC
                     conn.send({ type: 'hello', nickname });
-
-                    joinRoomBtn.disabled = false;
-                    joinRoomBtn.textContent = 'Join';
                 });
 
                 conn.on('error', () => {
-                    clearTimeout(timeout);
-                    showToast('Failed to connect to room.', '❌');
-                    joinRoomBtn.disabled = false;
-                    joinRoomBtn.textContent = 'Join';
-                    cleanupPeer();
+                    // WSS relay will still complete the connection if active
                 });
             });
 
             peer.on('error', (err) => {
                 console.warn('Peer join error:', err);
                 if (err.type === 'peer-unavailable') {
-                    showToast('Host offline or room closed! Ask friend to keep tab open.', '🔍');
-                    joinRoomBtn.disabled = false;
-                    joinRoomBtn.textContent = 'Join';
-                    cleanupPeer();
+                    // Wait briefly in case WSS relay connects; otherwise notify host is offline
+                    setTimeout(() => {
+                        if (!currentRoomId) {
+                            showToast('Host offline or room closed! Ask friend to keep tab open.', '🔍');
+                            joinRoomBtn.disabled = false;
+                            joinRoomBtn.textContent = 'Join';
+                            cleanupPeer();
+                        }
+                    }, 2500);
                     return;
                 }
                 if (isHosted) {
