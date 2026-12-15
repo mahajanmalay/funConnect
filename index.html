@@ -169,6 +169,12 @@
                     <button id="tab-draw" class="game-tab px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-700 text-slate-300 hover:bg-slate-600 whitespace-nowrap transition">
                         🎨 Doodle Pad
                     </button>
+                    <button id="tab-tod" class="game-tab px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-700 text-slate-300 hover:bg-slate-600 whitespace-nowrap transition">
+                        🎲 Truth/Dare & Luck
+                    </button>
+                    <button id="tab-vibe" class="game-tab px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-700 text-slate-300 hover:bg-slate-600 whitespace-nowrap transition">
+                        💀 Gen-Z Vibe Check
+                    </button>
                 </div>
                 <button id="close-games-btn" class="text-xs text-slate-400 hover:text-white px-2 py-1 shrink-0">Hide ▲</button>
             </div>
@@ -220,24 +226,47 @@
                 </div>
                 <p class="text-[11px] text-slate-400 mt-1.5">Draw together live! Great for quick Pictionary.</p>
             </div>
-        </div>
 
-        <!-- QUICK POLL MODAL / BAR -->
-        <div id="poll-creator" class="hidden bg-slate-800/95 border-b border-slate-700 p-3 shrink-0">
-            <div class="max-w-md mx-auto space-y-2">
-                <div class="flex items-center justify-between">
-                    <span class="text-xs font-semibold text-indigo-300">📊 Create Quick Poll / Would You Rather</span>
-                    <button id="close-poll-btn" class="text-xs text-slate-400 hover:text-white">✕</button>
+            <!-- TRUTH OR DARE + LUCK DECIDER GAME -->
+            <div id="game-tod" class="hidden flex flex-col items-center justify-center py-2 max-w-md mx-auto text-center">
+                <div id="tod-card" class="w-full bg-slate-900/90 border border-slate-700 rounded-2xl p-4 mb-3 min-h-[84px] flex flex-col items-center justify-center shadow-inner">
+                    <span id="tod-badge" class="text-[10px] uppercase tracking-wider font-bold text-indigo-400 mb-1">Party Deck</span>
+                    <p id="tod-prompt" class="text-sm font-medium text-slate-200">Pick Truth, Dare, or a quick Coin/Dice roll!</p>
                 </div>
-                <input type="text" id="poll-question" maxlength="80" placeholder="Ask a question (e.g. Pizza or Burgers tonight?)" 
-                    class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-white outline-none focus:border-indigo-500">
-                <div class="flex gap-2">
-                    <input type="text" id="poll-opt-a" maxlength="35" placeholder="Option A" 
-                        class="flex-1 min-w-0 bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-white outline-none focus:border-indigo-500">
-                    <input type="text" id="poll-opt-b" maxlength="35" placeholder="Option B" 
-                        class="flex-1 min-w-0 bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-white outline-none focus:border-indigo-500">
-                    <button id="send-poll-btn" class="bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold px-3 py-1.5 rounded-lg shrink-0">
-                        Post
+                <div class="flex flex-wrap items-center justify-center gap-2">
+                    <button id="btn-truth" class="bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold px-3.5 py-2 rounded-xl transition active:scale-95">
+                        🤫 Truth
+                    </button>
+                    <button id="btn-dare" class="bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold px-3.5 py-2 rounded-xl transition active:scale-95">
+                        🔥 Dare
+                    </button>
+                    <button id="btn-coin" class="bg-amber-600 hover:bg-amber-500 text-white text-xs font-semibold px-3 py-2 rounded-xl transition active:scale-95">
+                        🪙 Flip Coin
+                    </button>
+                    <button id="btn-dice" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold px-3 py-2 rounded-xl transition active:scale-95">
+                        🎲 Roll Dice
+                    </button>
+                </div>
+            </div>
+
+            <!-- GEN-Z VIBE CHECK & AURA METER -->
+            <div id="game-vibe" class="hidden flex flex-col items-center justify-center py-2 max-w-md mx-auto text-center">
+                <div class="w-full bg-gradient-to-br from-slate-900 via-purple-950/50 to-slate-900 border border-purple-500/40 rounded-2xl p-4 mb-3 min-h-[92px] flex flex-col items-center justify-center shadow-inner">
+                    <span id="vibe-badge" class="text-[10px] uppercase tracking-wider font-extrabold text-pink-400 mb-1">✨ Aura & Vibe Scanner</span>
+                    <p id="vibe-result" class="text-sm sm:text-base font-bold text-white">Tap below to check Aura, Sus levels, or drop a Spicy Hot Take!</p>
+                </div>
+                <div class="flex flex-wrap items-center justify-center gap-2">
+                    <button id="btn-aura" class="bg-purple-600 hover:bg-purple-500 text-white text-xs font-semibold px-3.5 py-2 rounded-xl transition active:scale-95">
+                        ✨ Aura Check
+                    </button>
+                    <button id="btn-sus" class="bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold px-3.5 py-2 rounded-xl transition active:scale-95">
+                        🚨 Sus Meter
+                    </button>
+                    <button id="btn-hottake" class="bg-amber-600 hover:bg-amber-500 text-white text-xs font-semibold px-3.5 py-2 rounded-xl transition active:scale-95">
+                        🌶️ Hot Take
+                    </button>
+                    <button id="btn-ship" class="bg-pink-600 hover:bg-pink-500 text-white text-xs font-semibold px-3.5 py-2 rounded-xl transition active:scale-95">
+                        💖 Vibe Match %
                     </button>
                 </div>
             </div>
@@ -247,6 +276,28 @@
         <main id="chat-messages" class="flex-1 min-h-0 overflow-y-auto p-3 sm:p-4 space-y-3 bg-slate-900">
             <!-- Messages & Invite Card injected here -->
         </main>
+
+        <!-- QUICK POLL CREATOR DRAWER -->
+        <div id="poll-creator" class="hidden bg-slate-800/95 border-t border-slate-700 p-3 shrink-0">
+            <div class="max-w-md mx-auto space-y-2">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold text-indigo-300">📊 Create Quick Poll</span>
+                    <button type="button" id="close-poll-btn" class="text-xs text-slate-400 hover:text-white px-1.5">✕</button>
+                </div>
+                <input type="text" id="poll-question" maxlength="80" placeholder="Ask a question (e.g. Pizza or Burgers?)"
+                    class="w-full bg-slate-900 border border-slate-700 focus:border-indigo-500 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 outline-none">
+                <div class="grid grid-cols-2 gap-2">
+                    <input type="text" id="poll-opt-a" maxlength="40" placeholder="Option A (e.g. Pizza 🍕)"
+                        class="bg-slate-900 border border-slate-700 focus:border-indigo-500 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 outline-none">
+                    <input type="text" id="poll-opt-b" maxlength="40" placeholder="Option B (e.g. Burgers 🍔)"
+                        class="bg-slate-900 border border-slate-700 focus:border-indigo-500 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 outline-none">
+                </div>
+                <button type="button" id="send-poll-btn"
+                    class="w-full bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold py-2 rounded-xl transition">
+                    Post Poll to Chat
+                </button>
+            </div>
+        </div>
 
         <!-- TYPING INDICATOR -->
         <div id="typing-indicator" class="hidden bg-slate-900 px-4 py-1 text-[11px] text-indigo-300 italic flex items-center gap-1.5 shrink-0">
@@ -258,29 +309,36 @@
             <span id="typing-text">Friend is typing...</span>
         </div>
 
-        <!-- QUICK EMOJI BAR -->
-        <div class="bg-slate-800/60 border-t border-slate-800 px-3 py-1 flex items-center gap-1 overflow-x-auto shrink-0">
-            <span class="text-[11px] text-slate-500 font-medium mr-1 shrink-0">Quick:</span>
-            <button class="emoji-quick hover:bg-slate-700 p-1 rounded-lg text-base sm:text-lg transition">😂</button>
-            <button class="emoji-quick hover:bg-slate-700 p-1 rounded-lg text-base sm:text-lg transition">🔥</button>
-            <button class="emoji-quick hover:bg-slate-700 p-1 rounded-lg text-base sm:text-lg transition">❤️</button>
-            <button class="emoji-quick hover:bg-slate-700 p-1 rounded-lg text-base sm:text-lg transition">🎉</button>
-            <button class="emoji-quick hover:bg-slate-700 p-1 rounded-lg text-base sm:text-lg transition">😎</button>
-            <button class="emoji-quick hover:bg-slate-700 p-1 rounded-lg text-base sm:text-lg transition">😭</button>
-            <button class="emoji-quick hover:bg-slate-700 p-1 rounded-lg text-base sm:text-lg transition">🙌</button>
-            <button class="emoji-quick hover:bg-slate-700 p-1 rounded-lg text-base sm:text-lg transition">👀</button>
-            <button class="emoji-quick hover:bg-slate-700 p-1 rounded-lg text-base sm:text-lg transition">🍕</button>
-            <button class="emoji-quick hover:bg-slate-700 p-1 rounded-lg text-base sm:text-lg transition">🎮</button>
+        <!-- QUICK EMOJI & GEN-Z SLANG BAR -->
+        <div class="bg-slate-800/60 border-t border-slate-800 px-3 py-1.5 flex items-center gap-1.5 overflow-x-auto shrink-0">
+            <button class="emoji-quick hover:bg-slate-700 p-1 rounded-lg text-base transition shrink-0">💀</button>
+            <button class="emoji-quick hover:bg-slate-700 p-1 rounded-lg text-base transition shrink-0">😭</button>
+            <button class="emoji-quick hover:bg-slate-700 p-1 rounded-lg text-base transition shrink-0">🔥</button>
+            <button class="emoji-quick hover:bg-slate-700 p-1 rounded-lg text-base transition shrink-0">🧢</button>
+            <button class="emoji-quick hover:bg-slate-700 p-1 rounded-lg text-base transition shrink-0">🗿</button>
+            <button class="emoji-quick hover:bg-slate-700 p-1 rounded-lg text-base transition shrink-0">💅</button>
+            <button class="emoji-quick hover:bg-slate-700 p-1 rounded-lg text-base transition shrink-0">🫡</button>
+            <button class="slang-quick bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 px-2 py-0.5 rounded-full text-[11px] font-medium shrink-0 transition">no cap 🧢</button>
+            <button class="slang-quick bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 px-2 py-0.5 rounded-full text-[11px] font-medium shrink-0 transition">let him cook 🔥</button>
+            <button class="slang-quick bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 px-2 py-0.5 rounded-full text-[11px] font-medium shrink-0 transition">skill issue 💀</button>
+            <button class="slang-quick bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 px-2 py-0.5 rounded-full text-[11px] font-medium shrink-0 transition">fr fr 💯</button>
+            <button id="emoji-rain-btn" title="Send Emoji Rain!" class="ml-auto bg-indigo-600/20 hover:bg-indigo-600/40 text-indigo-300 border border-indigo-500/30 px-2 py-0.5 rounded-lg text-xs font-medium shrink-0 transition">
+                ✨ Rain
+            </button>
         </div>
 
         <!-- MESSAGE INPUT FOOTER -->
         <footer class="bg-slate-800 border-t border-slate-700/80 p-2.5 sm:p-3 pb-[max(0.625rem,env(safe-area-inset-bottom))] shrink-0">
-            <form id="chat-form" class="flex items-center gap-2">
+            <form id="chat-form" class="flex items-center gap-1.5 sm:gap-2">
                 <button type="button" id="open-poll-btn" title="Create Poll" 
                     class="bg-slate-700/80 hover:bg-slate-700 text-slate-200 p-2.5 sm:p-3 rounded-xl transition shrink-0 text-sm">
                     📊
                 </button>
-                <input type="text" id="message-input" autocomplete="off" placeholder="Type a message or emoji..." 
+                <button type="button" id="ghost-mode-btn" title="Ghost Mode (Messages vanish in 8s)" 
+                    class="bg-slate-700/80 hover:bg-slate-700 text-slate-300 p-2.5 sm:p-3 rounded-xl border border-transparent transition shrink-0 text-sm">
+                    👻
+                </button>
+                <input type="text" id="message-input" autocomplete="off" placeholder="Spill the tea or send a vibe..." 
                     class="flex-1 min-w-0 bg-slate-900 border border-slate-700 focus:border-indigo-500 rounded-xl px-3.5 py-2.5 sm:px-4 sm:py-3 text-base sm:text-sm text-white placeholder-slate-500 outline-none transition">
                 <button type="submit" 
                     class="bg-indigo-600 hover:bg-indigo-500 text-white font-semibold px-4 py-2.5 sm:px-5 sm:py-3 rounded-xl shadow-lg shadow-indigo-600/20 transition flex items-center gap-1.5 shrink-0">
@@ -314,20 +372,38 @@
         let typingTimeout = null;
         let lastTypingSent = 0;
         let peerInitFailed = false;
+        let ghostMode = false;
 
-        // WebRTC STUN + TURN config so friends on mobile data & strict Wi-Fi routers can connect
+        // Multi-port STUN + TURN config (includes TCP 443 to bypass strict mobile carrier & Wi-Fi firewalls)
         const rtcConfig = {
+            iceCandidatePoolSize: 10,
             iceServers: [
                 { urls: 'stun:stun.l.google.com:19302' },
                 { urls: 'stun:stun1.l.google.com:19302' },
-                { urls: 'stun:stun.relay.metered.ca:80' },
+                { urls: 'stun:stun2.l.google.com:19302' },
+                { urls: 'stun:global.stun.twilio.com:3478' },
                 {
-                    urls: 'turn:global.relay.metered.ca:80',
+                    urls: 'turn:openrelay.metered.ca:80',
+                    username: 'openrelayproject',
+                    credential: 'openrelayproject'
+                },
+                {
+                    urls: 'turn:openrelay.metered.ca:443',
+                    username: 'openrelayproject',
+                    credential: 'openrelayproject'
+                },
+                {
+                    urls: 'turn:openrelay.metered.ca:443?transport=tcp',
+                    username: 'openrelayproject',
+                    credential: 'openrelayproject'
+                },
+                {
+                    urls: 'turn:a.relay.metered.ca:80',
                     username: 'e8dd65b92f62d3e365b807c9',
                     credential: 'uWdWNmkhvyqTEAcO'
                 },
                 {
-                    urls: 'turn:global.relay.metered.ca:443?transport=tcp',
+                    urls: 'turn:a.relay.metered.ca:443?transport=tcp',
                     username: 'e8dd65b92f62d3e365b807c9',
                     credential: 'uWdWNmkhvyqTEAcO'
                 }
@@ -348,6 +424,8 @@
         const chatMessages = document.getElementById('chat-messages');
         const chatForm = document.getElementById('chat-form');
         const messageInput = document.getElementById('message-input');
+        const typingIndicatorEl = document.getElementById('typing-indicator');
+        const typingTextEl = document.getElementById('typing-text');
         let currentShareRef = '';
 
         // Reliable Clipboard Helper
@@ -638,6 +716,27 @@
                         if (c.peer !== senderConn.peer && c.open) c.send(data);
                     });
                 }
+            } else if (data.type === 'tod_result') {
+                renderTodResult(data.badge, data.prompt, data.senderName);
+                if (isHost) {
+                    connections.forEach(c => {
+                        if (c.peer !== senderConn.peer && c.open) c.send(data);
+                    });
+                }
+            } else if (data.type === 'emoji_rain') {
+                spawnEmojiRain(data.emoji);
+                if (isHost) {
+                    connections.forEach(c => {
+                        if (c.peer !== senderConn.peer && c.open) c.send(data);
+                    });
+                }
+            } else if (data.type === 'vibe_result') {
+                renderVibeResult(data.badge, data.text, data.senderName);
+                if (isHost) {
+                    connections.forEach(c => {
+                        if (c.peer !== senderConn.peer && c.open) c.send(data);
+                    });
+                }
             }
         }
 
@@ -657,6 +756,16 @@
         // Wire up a PeerJS DataConnection
         function setupConnection(conn) {
             connections.push(conn);
+
+            // Monitor underlying WebRTC ICE state for cross-network firewall diagnostics
+            if (conn.peerConnection) {
+                conn.peerConnection.oniceconnectionstatechange = () => {
+                    const state = conn.peerConnection.iceConnectionState;
+                    if (state === 'failed') {
+                        showToast('Network firewall blocked P2P! Try switching Wi-Fi/Mobile Data.', '🛡️');
+                    }
+                };
+            }
 
             conn.on('data', (data) => handleIncomingData(data, conn));
 
@@ -858,12 +967,16 @@
 
                 const timeout = setTimeout(() => {
                     if (!conn.open) {
-                        showToast('Host unreachable! Make sure friend keeps their room tab open.', '🔍');
+                        const iceState = conn.peerConnection ? conn.peerConnection.iceConnectionState : 'unknown';
+                        const msg = (iceState === 'checking' || iceState === 'failed')
+                            ? 'Cross-network firewall blocked connection! Try turning off VPN or switching network.'
+                            : 'Host unreachable! Make sure friend keeps their room tab open.';
+                        showToast(msg, '🛡️');
                         joinRoomBtn.disabled = false;
                         joinRoomBtn.textContent = 'Join';
                         cleanupPeer();
                     }
-                }, 12000);
+                }, 15000);
 
                 conn.on('open', () => {
                     clearTimeout(timeout);
@@ -984,26 +1097,39 @@
                         <span class="text-[11px] font-semibold ${isMe ? 'text-indigo-400' : 'text-purple-400'}">
                             ${isMe ? 'You' : escapeHtml(msg.senderName || 'Friend')}
                         </span>
+                        ${msg.ghost ? '<span class="text-[10px] text-purple-300 bg-purple-500/20 px-1.5 rounded">👻 8s</span>' : ''}
                         <span class="text-[10px] text-slate-500">${timeStr}</span>
                     </div>
                     <div class="relative max-w-[80%] sm:max-w-md">
                         <div class="msg-bubble cursor-pointer ${isJumboEmoji 
                             ? 'text-4xl py-1 px-2' 
-                            : isMe 
-                                ? 'bg-indigo-600 text-white rounded-2xl rounded-tr-sm px-4 py-2.5 shadow-md' 
-                                : 'bg-slate-800 text-slate-100 border border-slate-700/80 rounded-2xl rounded-tl-sm px-4 py-2.5 shadow-md'
-                        } break-words text-sm leading-relaxed" title="Tap to ❤️ react">
+                            : msg.ghost
+                                ? 'bg-purple-950/80 text-purple-100 border border-dashed border-purple-400/60 rounded-2xl px-4 py-2.5 shadow-md'
+                                : isMe 
+                                    ? 'bg-indigo-600 text-white rounded-2xl rounded-tr-sm px-4 py-2.5 shadow-md' 
+                                    : 'bg-slate-800 text-slate-100 border border-slate-700/80 rounded-2xl rounded-tl-sm px-4 py-2.5 shadow-md'
+                        } break-words text-sm leading-relaxed" title="Tap to react">
                             ${escapeHtml(msg.text)}
                         </div>
                         <div class="reaction-pill hidden absolute -bottom-2.5 ${isMe ? 'left-2' : 'right-2'} bg-slate-800 border border-slate-600 rounded-full px-1.5 py-0.5 text-xs shadow"></div>
                     </div>
                 `;
 
+                // Auto-vanish if sent in Ghost Mode
+                if (msg.ghost) {
+                    setTimeout(() => {
+                        wrapper.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+                        wrapper.style.opacity = '0';
+                        wrapper.style.transform = 'scale(0.92)';
+                        setTimeout(() => wrapper.remove(), 500);
+                    }, 8000);
+                }
+
                 // Tap message bubble to toggle quick reaction
                 const bubble = wrapper.querySelector('.msg-bubble');
                 bubble.addEventListener('click', () => {
                     if (!msg.id) return;
-                    const reactions = ['❤️', '😂', '🔥', '👍'];
+                    const reactions = ['💀', '❤️', '😂', '🔥', '🧢'];
                     const pill = wrapper.querySelector('.reaction-pill');
                     const current = pill.textContent;
                     const nextIdx = reactions.indexOf(current) + 1;
@@ -1049,6 +1175,7 @@
                 senderId: myPeerId,
                 senderName: nickname,
                 text: cleanText,
+                ghost: ghostMode,
                 timestamp: Date.now()
             };
 
@@ -1056,16 +1183,30 @@
             broadcast(msgObj);
         }
 
-        // Typing Indicator Logic
-        const typingIndicatorEl = document.getElementById('typing-indicator');
-        const typingTextEl = document.getElementById('typing-text');
-
+        // Broadcast typing status while user types
         messageInput.addEventListener('input', () => {
             if (!currentRoomId) return;
             const now = Date.now();
             if (now - lastTypingSent > 1500) {
                 lastTypingSent = now;
                 broadcast({ type: 'typing', nickname });
+            }
+        });
+
+        // Ghost Mode Toggle (8s Vanishing Messages)
+        const ghostModeBtn = document.getElementById('ghost-mode-btn');
+        ghostModeBtn.addEventListener('click', () => {
+            ghostMode = !ghostMode;
+            if (ghostMode) {
+                ghostModeBtn.classList.add('bg-purple-600', 'text-white', 'border-purple-400');
+                ghostModeBtn.classList.remove('bg-slate-700/80', 'text-slate-300');
+                messageInput.placeholder = '👻 Ghost mode ON (vanishes in 8s)...';
+                showToast('Ghost Mode ON — messages poof in 8s!', '👻');
+            } else {
+                ghostModeBtn.classList.remove('bg-purple-600', 'text-white', 'border-purple-400');
+                ghostModeBtn.classList.add('bg-slate-700/80', 'text-slate-300');
+                messageInput.placeholder = 'Spill the tea or send a vibe...';
+                showToast('Ghost Mode OFF', '💬');
             }
         });
 
@@ -1176,8 +1317,8 @@
             sendMessage(messageInput.value);
         });
 
-        // Quick Emoji Buttons
-        document.querySelectorAll('.emoji-quick').forEach(btn => {
+        // Quick Emoji & Slang Buttons
+        document.querySelectorAll('.emoji-quick, .slang-quick').forEach(btn => {
             btn.addEventListener('click', () => {
                 sendMessage(btn.textContent);
             });
@@ -1218,16 +1359,20 @@
         const tabTtt = document.getElementById('tab-ttt');
         const tabRps = document.getElementById('tab-rps');
         const tabDraw = document.getElementById('tab-draw');
+        const tabTod = document.getElementById('tab-tod');
+        const tabVibe = document.getElementById('tab-vibe');
         const gameTtt = document.getElementById('game-ttt');
         const gameRps = document.getElementById('game-rps');
         const gameDraw = document.getElementById('game-draw');
+        const gameTod = document.getElementById('game-tod');
+        const gameVibe = document.getElementById('game-vibe');
 
         function switchGameTab(activeTab, activePanel) {
-            [tabTtt, tabRps, tabDraw].forEach(t => {
+            [tabTtt, tabRps, tabDraw, tabTod, tabVibe].forEach(t => {
                 t.classList.remove('bg-indigo-600', 'text-white');
                 t.classList.add('bg-slate-700', 'text-slate-300');
             });
-            [gameTtt, gameRps, gameDraw].forEach(p => p.classList.add('hidden'));
+            [gameTtt, gameRps, gameDraw, gameTod, gameVibe].forEach(p => p.classList.add('hidden'));
 
             activeTab.classList.remove('bg-slate-700', 'text-slate-300');
             activeTab.classList.add('bg-indigo-600', 'text-white');
@@ -1241,8 +1386,8 @@
         tabTtt.addEventListener('click', () => switchGameTab(tabTtt, gameTtt));
         tabRps.addEventListener('click', () => switchGameTab(tabRps, gameRps));
         tabDraw.addEventListener('click', () => switchGameTab(tabDraw, gameDraw));
-
-        // --- 1. TIC-TAC-TOE ---
+        tabTod.addEventListener('click', () => switchGameTab(tabTod, gameTod));
+        tabVibe.addEventListener('click', () => switchGameTab(tabVibe, gameVibe));
         const tttBoardEl = document.getElementById('ttt-board');
         const tttStatusEl = document.getElementById('ttt-status');
 
@@ -1468,6 +1613,143 @@
         doodleCanvas.addEventListener('touchend', () => { isDrawing = false; lastNormPos = null; });
 
         document.getElementById('draw-clear-btn').addEventListener('click', () => clearDoodleCanvas(true));
+
+        // --- 4. TRUTH OR DARE & LUCK DECIDER ---
+        const truthsList = [
+            "What's the most embarrassing song on your playlist?",
+            "What's the weirdest food combo you secretly love?",
+            "Who in this chat takes longer to reply to texts?",
+            "What's a movie everyone loves that you secretly think is overrated?",
+            "What's the funniest dream you've ever had?",
+            "If you could teleport anywhere right now, where would you go?"
+        ];
+        const daresList = [
+            "Send the 5th emoji in your recently used list right now!",
+            "Draw a self-portrait in 15 seconds on the Doodle Pad!",
+            "Type your next message with your eyes closed!",
+            "Create a wild 'Would You Rather' poll for us to vote on!",
+            "Send a voice-style dramatic text message in ALL CAPS!",
+            "Let your friend pick your nickname for the rest of the chat!"
+        ];
+
+        const todBadgeEl = document.getElementById('tod-badge');
+        const todPromptEl = document.getElementById('tod-prompt');
+
+        function renderTodResult(badge, prompt, senderName) {
+            todBadgeEl.textContent = `${badge} • Drawn by ${senderName}`;
+            todPromptEl.textContent = prompt;
+        }
+
+        function triggerTodAction(badge, prompt) {
+            if (!currentRoomId) return;
+            renderTodResult(badge, prompt, 'You');
+            broadcast({ type: 'tod_result', badge, prompt, senderName: nickname });
+        }
+
+        document.getElementById('btn-truth').addEventListener('click', () => {
+            const pick = truthsList[Math.floor(Math.random() * truthsList.length)];
+            triggerTodAction('🤫 TRUTH', pick);
+        });
+        document.getElementById('btn-dare').addEventListener('click', () => {
+            const pick = daresList[Math.floor(Math.random() * daresList.length)];
+            triggerTodAction('🔥 DARE', pick);
+        });
+        document.getElementById('btn-coin').addEventListener('click', () => {
+            const side = Math.random() < 0.5 ? 'HEADS 🦅' : 'TAILS 🪙';
+            triggerTodAction('🪙 COIN FLIP', `Result: ${side}`);
+        });
+        document.getElementById('btn-dice').addEventListener('click', () => {
+            const roll = Math.floor(Math.random() * 6) + 1;
+            triggerTodAction('🎲 DICE ROLL', `You rolled a ${roll}!`);
+        });
+
+        // --- 5. GEN-Z VIBE CHECK & AURA METER ---
+        const auraVerdicts = [
+            "+10,000 Aura ✨ Main character energy detected.",
+            "-5,000 Aura 💀 Caught lacking in 4K.",
+            "+999,999 Aura 🔥 Certified pookie behavior.",
+            "-2,500 Aura 🧢 Bro really thought he cooked.",
+            "+4,200 Aura 🗿 Unbothered, moisturized, in your lane.",
+            "-9,999 Aura 😭 Immediate side-eye from the group chat."
+        ];
+        const hotTakesList = [
+            "Hot Take: Pineapple on pizza actually slaps. Agree or cap? 🍍🍕",
+            "Hot Take: Texting 'k' should be legally classified as a threat. 💀",
+            "Hot Take: Night owls are 10x funnier than morning people. 🦉",
+            "Hot Take: Cold leftover pizza for breakfast beats gourmet food. 🥶",
+            "Hot Take: Sending 5 short texts instead of 1 paragraph is elite. 📱",
+            "Hot Take: Cereal is technically just cold breakfast soup. 🥣"
+        ];
+
+        const vibeBadgeEl = document.getElementById('vibe-badge');
+        const vibeResultEl = document.getElementById('vibe-result');
+
+        function renderVibeResult(badge, text, senderName) {
+            vibeBadgeEl.textContent = `${badge} • Triggered by ${senderName}`;
+            vibeResultEl.textContent = text;
+        }
+
+        function triggerVibeAction(badge, text) {
+            if (!currentRoomId) return;
+            renderVibeResult(badge, text, 'You');
+            broadcast({ type: 'vibe_result', badge, text, senderName: nickname });
+        }
+
+        document.getElementById('btn-aura').addEventListener('click', () => {
+            const pick = auraVerdicts[Math.floor(Math.random() * auraVerdicts.length)];
+            triggerVibeAction('✨ AURA METER', `${nickname}: ${pick}`);
+        });
+
+        document.getElementById('btn-sus').addEventListener('click', () => {
+            const pct = Math.floor(Math.random() * 101);
+            const note = pct > 75 ? '🚨 ULTRA SUS! Vote them out!' : pct > 40 ? '🤨 Kinda sketchy ngl...' : '😇 Pure & innocent bestie.';
+            triggerVibeAction('🚨 SUS SCANNER', `${nickname} is ${pct}% Sus — ${note}`);
+        });
+
+        document.getElementById('btn-hottake').addEventListener('click', () => {
+            const take = hotTakesList[Math.floor(Math.random() * hotTakesList.length)];
+            triggerVibeAction('🌶️ SPICY HOT TAKE', take);
+        });
+
+        document.getElementById('btn-ship').addEventListener('click', () => {
+            const names = Object.values(participants);
+            const p1 = names[0] || nickname;
+            const p2 = names[1] || 'Bestie';
+            const score = Math.floor(65 + Math.random() * 36);
+            triggerVibeAction('💖 BESTIE VIBE MATCH', `${p1} + ${p2} = ${score}% Elite Duo Compatibility! 🔥`);
+        });
+
+        // --- 6. EMOJI RAIN CELEBRATION ---
+        function spawnEmojiRain(emoji = '🎉') {
+            const emojis = ['💀', '😭', '🔥', '🧢', '✨', '💅', '🗿'];
+            for (let i = 0; i < 18; i++) {
+                const drop = document.createElement('div');
+                drop.textContent = emoji === 'RANDOM' ? emojis[i % emojis.length] : emoji;
+                drop.style.position = 'fixed';
+                drop.style.left = Math.random() * 92 + 'vw';
+                drop.style.top = '-40px';
+                drop.style.fontSize = (22 + Math.random() * 16) + 'px';
+                drop.style.zIndex = '60';
+                drop.style.pointerEvents = 'none';
+                drop.style.transition = `transform ${1.6 + Math.random()}s ease-in, opacity 0.4s ease-out`;
+                document.body.appendChild(drop);
+
+                requestAnimationFrame(() => {
+                    drop.style.transform = `translateY(${window.innerHeight + 60}px) rotate(${(Math.random() - 0.5) * 360}deg)`;
+                });
+
+                setTimeout(() => {
+                    drop.style.opacity = '0';
+                    setTimeout(() => drop.remove(), 400);
+                }, 1500);
+            }
+        }
+
+        document.getElementById('emoji-rain-btn').addEventListener('click', () => {
+            if (!currentRoomId) return;
+            spawnEmojiRain('RANDOM');
+            broadcast({ type: 'emoji_rain', emoji: 'RANDOM' });
+        });
 
         // Boot app
         initApp();
