@@ -7,7 +7,7 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
     <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
         body {
             font-family: 'Inter', sans-serif;
@@ -17,6 +17,7 @@
         /* Custom scrollbar for sleek chat experience */
         ::-webkit-scrollbar {
             width: 6px;
+            height: 6px;
         }
         ::-webkit-scrollbar-track {
             background: #1e293b;
@@ -43,6 +44,15 @@
         .nudge-anim {
             animation: nudgeShake 0.45s ease-in-out;
         }
+        @keyframes diceSpin {
+            0% { transform: rotate(0deg) scale(1); }
+            30% { transform: rotate(-18deg) scale(1.18); }
+            70% { transform: rotate(18deg) scale(1.18); }
+            100% { transform: rotate(0deg) scale(1); }
+        }
+        .dice-roll-anim {
+            animation: diceSpin 0.35s ease-out;
+        }
         /* Prevent mobile horizontal overflow and rubber-band scrolling */
         html, body {
             overscroll-behavior: none;
@@ -62,8 +72,8 @@
     </div>
 
     <!-- LANDING / LOBBY VIEW -->
-    <div id="lobby-view" class="flex-1 flex items-center justify-center p-4 bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900">
-        <div class="max-w-md w-full bg-slate-800/80 backdrop-blur-xl border border-slate-700/70 rounded-3xl p-6 sm:p-8 shadow-2xl">
+    <div id="lobby-view" class="flex-1 flex items-center justify-center p-4 bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 overflow-y-auto">
+        <div class="max-w-md w-full bg-slate-800/80 backdrop-blur-xl border border-slate-700/70 rounded-3xl p-6 sm:p-8 shadow-2xl my-auto">
             <div class="text-center mb-8">
                 <div class="w-16 h-16 bg-indigo-500/20 border border-indigo-500/40 rounded-2xl flex items-center justify-center mx-auto mb-4 text-3xl shadow-inner">
                     💬
@@ -99,9 +109,9 @@
 
                 <div class="flex gap-2">
                     <input type="text" id="join-code-input" placeholder="Paste Room Code or URL" 
-                        class="flex-1 bg-slate-900/90 border border-slate-700 focus:border-purple-500 rounded-xl px-4 py-3 text-sm text-white placeholder-slate-500 outline-none transition">
+                        class="flex-1 min-w-0 bg-slate-900/90 border border-slate-700 focus:border-purple-500 rounded-xl px-4 py-3 text-sm text-white placeholder-slate-500 outline-none transition">
                     <button id="join-room-btn" disabled
-                        class="bg-slate-700 hover:bg-slate-600 disabled:opacity-50 text-white font-semibold px-5 rounded-xl transition">
+                        class="bg-slate-700 hover:bg-slate-600 disabled:opacity-50 text-white font-semibold px-5 rounded-xl transition shrink-0">
                         Join
                     </button>
                 </div>
@@ -126,7 +136,7 @@
                 <div class="min-w-0">
                     <div class="flex items-center gap-1.5 sm:gap-2">
                         <h2 class="font-bold text-sm sm:text-base truncate">Room <span id="display-room-id" class="text-indigo-400 font-mono"></span></h2>
-                        <span id="online-badge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-medium bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+                        <span id="online-badge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-medium bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 shrink-0">
                             <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> <span id="online-badge-text">Online</span>
                         </span>
                     </div>
@@ -134,7 +144,7 @@
                 </div>
             </div>
 
-            <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            <div class="flex items-center gap-1 sm:gap-2 shrink-0">
                 <!-- Room Mood / Theme Switcher -->
                 <button id="theme-btn" title="Switch Room Vibe Theme" class="bg-slate-700/70 hover:bg-slate-600 text-slate-200 border border-slate-600/60 p-2 rounded-xl text-xs sm:text-sm font-medium transition active:scale-90">
                     🎨
@@ -162,10 +172,13 @@
         </header>
 
         <!-- COLLAPSIBLE MINI-GAMES ARENA -->
-        <div id="games-panel" class="hidden bg-slate-800/95 border-b border-slate-700 p-3 sm:p-4 shrink-0 transition-all">
+        <div id="games-panel" class="hidden bg-slate-800/95 border-b border-slate-700 p-3 sm:p-4 shrink-0 max-h-[62dvh] overflow-y-auto transition-all">
             <div class="flex items-center justify-between mb-3 gap-2">
-                <div class="flex gap-1.5 sm:gap-2 overflow-x-auto">
-                    <button id="tab-ttt" class="game-tab active px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white whitespace-nowrap transition">
+                <div class="flex gap-1.5 sm:gap-2 overflow-x-auto pb-1">
+                    <button id="tab-ludo" class="game-tab active px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white whitespace-nowrap transition">
+                        🎲 Ludo 1v1
+                    </button>
+                    <button id="tab-ttt" class="game-tab px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-700 text-slate-300 hover:bg-slate-600 whitespace-nowrap transition">
                         ❌⭕ Tic-Tac-Toe
                     </button>
                     <button id="tab-rps" class="game-tab px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-700 text-slate-300 hover:bg-slate-600 whitespace-nowrap transition">
@@ -175,7 +188,7 @@
                         🎨 Doodle Pad
                     </button>
                     <button id="tab-tod" class="game-tab px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-700 text-slate-300 hover:bg-slate-600 whitespace-nowrap transition">
-                        🎲 Truth/Dare & Luck
+                        🃏 Truth/Dare & Luck
                     </button>
                     <button id="tab-vibe" class="game-tab px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-700 text-slate-300 hover:bg-slate-600 whitespace-nowrap transition">
                         💀 Gen-Z Vibe Check
@@ -187,8 +200,34 @@
                 <button id="close-games-btn" class="text-xs text-slate-400 hover:text-white px-2 py-1 shrink-0">Hide ▲</button>
             </div>
 
+            <!-- 1v1 CLASSIC LUDO GAME -->
+            <div id="game-ludo" class="flex flex-col sm:flex-row items-center justify-center gap-4 py-1">
+                <div class="w-full max-w-[270px] sm:max-w-[290px] aspect-square bg-slate-950 rounded-2xl border-2 border-slate-700 p-1.5 shadow-xl shrink-0">
+                    <canvas id="ludo-canvas" class="w-full h-full rounded-xl cursor-pointer block"></canvas>
+                </div>
+                <div class="flex flex-col items-center sm:items-start text-center sm:text-left max-w-xs w-full">
+                    <div class="flex items-center gap-2 mb-1">
+                        <span id="ludo-role-badge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/40">You: Red 🔴</span>
+                        <span id="ludo-score-badge" class="text-[11px] font-semibold text-slate-400">Home: 🔴 0/4 • 🟡 0/4</span>
+                    </div>
+                    <p id="ludo-status" class="text-sm font-bold text-amber-300 mb-2">Red's Turn — Tap Roll Dice!</p>
+                    <div class="flex items-center gap-3 mb-2">
+                        <button id="ludo-roll-btn" class="bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 disabled:opacity-40 text-white font-extrabold px-4 py-2.5 rounded-xl shadow-lg transition transform active:scale-95 flex items-center gap-2 text-xs sm:text-sm">
+                            <span id="ludo-dice-face" class="text-xl leading-none">🎲</span>
+                            <span>Roll Dice</span>
+                        </button>
+                        <button id="ludo-reset-btn" class="bg-slate-700 hover:bg-slate-600 text-slate-200 text-xs font-medium px-3 py-2.5 rounded-xl transition">
+                            🔄 Reset
+                        </button>
+                    </div>
+                    <p class="text-[11px] text-slate-400 leading-snug">
+                        Roll <strong>6</strong> to bring a token out or get a bonus roll! Land on ★ stars for safety, or capture opponent tokens!
+                    </p>
+                </div>
+            </div>
+
             <!-- TIC-TAC-TOE GAME -->
-            <div id="game-ttt" class="flex flex-col sm:flex-row items-center justify-center gap-6 py-2">
+            <div id="game-ttt" class="hidden flex flex-col sm:flex-row items-center justify-center gap-6 py-2">
                 <div class="grid grid-cols-3 gap-2 bg-slate-900 p-2.5 rounded-2xl border border-slate-700 shadow-inner" id="ttt-board">
                     <!-- 9 cells generated by JS -->
                 </div>
@@ -309,6 +348,7 @@
                 <button data-sfx="airhorn" class="sfx-btn bg-slate-900 hover:bg-slate-700 border border-slate-700 text-slate-200 px-2.5 py-1 rounded-lg text-[11px] font-medium shrink-0 transition active:scale-90">📣 Horn</button>
                 <button data-sfx="bruh" class="sfx-btn bg-slate-900 hover:bg-slate-700 border border-slate-700 text-slate-200 px-2.5 py-1 rounded-lg text-[11px] font-medium shrink-0 transition active:scale-90">🗿 Bruh</button>
                 <button data-sfx="rizz" class="sfx-btn bg-slate-900 hover:bg-slate-700 border border-slate-700 text-slate-200 px-2.5 py-1 rounded-lg text-[11px] font-medium shrink-0 transition active:scale-90">✨ Rizz</button>
+                <button data-sfx="bonk" class="sfx-btn bg-slate-900 hover:bg-slate-700 border border-slate-700 text-slate-200 px-2.5 py-1 rounded-lg text-[11px] font-medium shrink-0 transition active:scale-90">💥 Bonk</button>
                 <button data-sfx="sad" class="sfx-btn bg-slate-900 hover:bg-slate-700 border border-slate-700 text-slate-200 px-2.5 py-1 rounded-lg text-[11px] font-medium shrink-0 transition active:scale-90">🎺 Fail</button>
                 <button data-sfx="win" class="sfx-btn bg-slate-900 hover:bg-slate-700 border border-slate-700 text-slate-200 px-2.5 py-1 rounded-lg text-[11px] font-medium shrink-0 transition active:scale-90">🏆 Win</button>
             </div>
@@ -340,6 +380,34 @@
             </div>
         </div>
 
+        <!-- EXPANDABLE EMOJI & STICKER PICKER DRAWER -->
+        <div id="emoji-drawer" class="hidden bg-slate-800/95 border-t border-slate-700 p-2.5 sm:p-3 shrink-0">
+            <div class="grid grid-cols-8 sm:grid-cols-12 gap-1 text-center mb-2">
+                <button type="button" class="emoji-pick hover:bg-slate-700 rounded-lg py-1 text-lg transition">😂</button>
+                <button type="button" class="emoji-pick hover:bg-slate-700 rounded-lg py-1 text-lg transition">🥰</button>
+                <button type="button" class="emoji-pick hover:bg-slate-700 rounded-lg py-1 text-lg transition">🥳</button>
+                <button type="button" class="emoji-pick hover:bg-slate-700 rounded-lg py-1 text-lg transition">🤯</button>
+                <button type="button" class="emoji-pick hover:bg-slate-700 rounded-lg py-1 text-lg transition">🥺</button>
+                <button type="button" class="emoji-pick hover:bg-slate-700 rounded-lg py-1 text-lg transition">🫶</button>
+                <button type="button" class="emoji-pick hover:bg-slate-700 rounded-lg py-1 text-lg transition">👀</button>
+                <button type="button" class="emoji-pick hover:bg-slate-700 rounded-lg py-1 text-lg transition">👑</button>
+                <button type="button" class="emoji-pick hover:bg-slate-700 rounded-lg py-1 text-lg transition">🤡</button>
+                <button type="button" class="emoji-pick hover:bg-slate-700 rounded-lg py-1 text-lg transition">🫠</button>
+                <button type="button" class="emoji-pick hover:bg-slate-700 rounded-lg py-1 text-lg transition">🫣</button>
+                <button type="button" class="emoji-pick hover:bg-slate-700 rounded-lg py-1 text-lg transition">🥶</button>
+                <button type="button" class="emoji-pick hover:bg-slate-700 rounded-lg py-1 text-lg transition">🤌</button>
+                <button type="button" class="emoji-pick hover:bg-slate-700 rounded-lg py-1 text-lg transition">✨</button>
+                <button type="button" class="emoji-pick hover:bg-slate-700 rounded-lg py-1 text-lg transition">💯</button>
+                <button type="button" class="emoji-pick hover:bg-slate-700 rounded-lg py-1 text-lg transition">🚀</button>
+            </div>
+            <div class="flex items-center gap-1.5 overflow-x-auto">
+                <button type="button" class="slang-quick bg-slate-900 hover:bg-slate-700 text-pink-300 border border-pink-500/30 px-2.5 py-1 rounded-full text-[11px] font-medium shrink-0 transition">slay 💅✨</button>
+                <button type="button" class="slang-quick bg-slate-900 hover:bg-slate-700 text-amber-300 border border-amber-500/30 px-2.5 py-1 rounded-full text-[11px] font-medium shrink-0 transition">main character 👑</button>
+                <button type="button" class="slang-quick bg-slate-900 hover:bg-slate-700 text-emerald-300 border border-emerald-500/30 px-2.5 py-1 rounded-full text-[11px] font-medium shrink-0 transition">spill the tea ☕👀</button>
+                <button type="button" class="slang-quick bg-slate-900 hover:bg-slate-700 text-indigo-300 border border-indigo-500/30 px-2.5 py-1 rounded-full text-[11px] font-medium shrink-0 transition">caught in 4K 📸🤨</button>
+            </div>
+        </div>
+
         <!-- TYPING INDICATOR -->
         <div id="typing-indicator" class="hidden bg-slate-900 px-4 py-1 text-[11px] text-indigo-300 italic flex items-center gap-1.5 shrink-0">
             <span class="inline-flex gap-0.5">
@@ -352,18 +420,19 @@
 
         <!-- QUICK EMOJI & GEN-Z SLANG BAR -->
         <div class="bg-slate-800/60 border-t border-slate-800 px-3 py-1.5 flex items-center gap-1.5 overflow-x-auto shrink-0">
-            <button class="emoji-quick hover:bg-slate-700 p-1 rounded-lg text-base transition shrink-0">💀</button>
-            <button class="emoji-quick hover:bg-slate-700 p-1 rounded-lg text-base transition shrink-0">😭</button>
-            <button class="emoji-quick hover:bg-slate-700 p-1 rounded-lg text-base transition shrink-0">🔥</button>
-            <button class="emoji-quick hover:bg-slate-700 p-1 rounded-lg text-base transition shrink-0">🧢</button>
-            <button class="emoji-quick hover:bg-slate-700 p-1 rounded-lg text-base transition shrink-0">🗿</button>
-            <button class="emoji-quick hover:bg-slate-700 p-1 rounded-lg text-base transition shrink-0">💅</button>
-            <button class="emoji-quick hover:bg-slate-700 p-1 rounded-lg text-base transition shrink-0">🫡</button>
-            <button class="slang-quick bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 px-2 py-0.5 rounded-full text-[11px] font-medium shrink-0 transition">no cap 🧢</button>
-            <button class="slang-quick bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 px-2 py-0.5 rounded-full text-[11px] font-medium shrink-0 transition">let him cook 🔥</button>
-            <button class="slang-quick bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 px-2 py-0.5 rounded-full text-[11px] font-medium shrink-0 transition">skill issue 💀</button>
-            <button class="slang-quick bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 px-2 py-0.5 rounded-full text-[11px] font-medium shrink-0 transition">fr fr 💯</button>
-            <button id="emoji-rain-btn" title="Send Emoji Rain!" class="ml-auto bg-indigo-600/20 hover:bg-indigo-600/40 text-indigo-300 border border-indigo-500/30 px-2 py-0.5 rounded-lg text-xs font-medium shrink-0 transition">
+            <button type="button" id="toggle-emoji-drawer-btn" title="More Emojis & Stickers" class="bg-slate-700/80 hover:bg-slate-600 text-slate-100 px-2 py-1 rounded-lg text-xs font-semibold shrink-0 transition">😀+</button>
+            <button type="button" class="emoji-quick hover:bg-slate-700 p-1 rounded-lg text-base transition shrink-0">💀</button>
+            <button type="button" class="emoji-quick hover:bg-slate-700 p-1 rounded-lg text-base transition shrink-0">😭</button>
+            <button type="button" class="emoji-quick hover:bg-slate-700 p-1 rounded-lg text-base transition shrink-0">🔥</button>
+            <button type="button" class="emoji-quick hover:bg-slate-700 p-1 rounded-lg text-base transition shrink-0">🧢</button>
+            <button type="button" class="emoji-quick hover:bg-slate-700 p-1 rounded-lg text-base transition shrink-0">🗿</button>
+            <button type="button" class="emoji-quick hover:bg-slate-700 p-1 rounded-lg text-base transition shrink-0">💅</button>
+            <button type="button" class="emoji-quick hover:bg-slate-700 p-1 rounded-lg text-base transition shrink-0">🫡</button>
+            <button type="button" class="slang-quick bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 px-2 py-0.5 rounded-full text-[11px] font-medium shrink-0 transition">no cap 🧢</button>
+            <button type="button" class="slang-quick bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 px-2 py-0.5 rounded-full text-[11px] font-medium shrink-0 transition">let him cook 🔥</button>
+            <button type="button" class="slang-quick bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 px-2 py-0.5 rounded-full text-[11px] font-medium shrink-0 transition">skill issue 💀</button>
+            <button type="button" class="slang-quick bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 px-2 py-0.5 rounded-full text-[11px] font-medium shrink-0 transition">fr fr 💯</button>
+            <button type="button" id="emoji-rain-btn" title="Send Emoji Rain!" class="ml-auto bg-indigo-600/20 hover:bg-indigo-600/40 text-indigo-300 border border-indigo-500/30 px-2 py-0.5 rounded-lg text-xs font-medium shrink-0 transition">
                 ✨ Rain
             </button>
         </div>
@@ -393,7 +462,7 @@
     <!-- Hidden textarea for reliable clipboard fallback -->
     <textarea id="clipboard-helper" class="fixed -top-96 left-0 opacity-0"></textarea>
 
-    <!-- Serverless Peer-to-Peer WebRTC Logic (PeerJS + Sandbox Fallback) -->
+    <!-- Serverless Peer-to-Peer WebRTC Logic (PeerJS + Cloud WSS Relay + Sandbox Fallback) -->
     <script>
         // PeerJS & Room State (100% Serverless P2P + Cloud WSS Relay + Local Fallback)
         let peer = null;
@@ -401,6 +470,7 @@
         let localChannel = null; // Used automatically if WebSockets are blocked by sandbox CSP
         let useLocalFallback = false;
         let connections = []; // Active data connections to friends
+        let announcedPeers = new Set(); // Deduplicate join announcements across dual transports
         let isHost = false;
         let currentRoomId = null;
         let nickname = '';
@@ -411,10 +481,25 @@
         let tttState = { board: Array(9).fill(''), turn: 'X', winner: '' };
         let rpsState = { moves: {} };
         let pollsState = {}; // { pollId: { id, creator, question, optA, optB, votes: { peerId: 'A'|'B' } } }
+        let ludoState = createInitialLudoState();
+
         let typingTimeout = null;
         let lastTypingSent = 0;
         let peerInitFailed = false;
         let ghostMode = false;
+
+        function createInitialLudoState() {
+            return {
+                turn: 'red', // 'red' (Host) or 'yellow' (Guest)
+                dice: null,
+                rolled: false,
+                tokens: {
+                    red: [-1, -1, -1, -1],    // -1 = in yard, 0..50 = relative path, 51..55 = home stretch, 56 = finished
+                    yellow: [-1, -1, -1, -1]
+                },
+                winner: ''
+            };
+        }
 
         // Multi-port STUN + TURN config
         const rtcConfig = {
@@ -493,67 +578,151 @@
             }, 2600);
         }
 
-        // Subtle Web Audio Synth Chime (Zero external audio files)
+        // Web Audio API Synthesized Sound Effects (Zero external audio files)
+        let sharedAudioCtx = null;
+        function getAudioCtx() {
+            if (!sharedAudioCtx) {
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                if (AudioContextClass) sharedAudioCtx = new AudioContextClass();
+            }
+            if (sharedAudioCtx && sharedAudioCtx.state === 'suspended') {
+                sharedAudioCtx.resume().catch(() => {});
+            }
+            return sharedAudioCtx;
+        }
+
         function playChime(type = 'nudge') {
             try {
-                const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                const ctx = getAudioCtx();
+                if (!ctx) return;
+                const now = ctx.currentTime;
+
+                if (type === 'dice') {
+                    // Crisp wooden dice rattle (4 rapid clicks)
+                    [0, 0.06, 0.12, 0.19].forEach((offset, idx) => {
+                        const osc = ctx.createOscillator();
+                        const gain = ctx.createGain();
+                        osc.connect(gain);
+                        gain.connect(ctx.destination);
+                        osc.type = 'triangle';
+                        osc.frequency.setValueAtTime(320 + idx * 75, now + offset);
+                        osc.frequency.exponentialRampToValueAtTime(140, now + offset + 0.045);
+                        gain.gain.setValueAtTime(0.16, now + offset);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.045);
+                        osc.start(now + offset);
+                        osc.stop(now + offset + 0.05);
+                    });
+                    return;
+                }
+
+                if (type === 'hop') {
+                    // Playful bouncy token step pop
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(360, now);
+                    osc.frequency.exponentialRampToValueAtTime(680, now + 0.09);
+                    gain.gain.setValueAtTime(0.15, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+                    osc.start(now);
+                    osc.stop(now + 0.1);
+                    return;
+                }
+
+                if (type === 'bonk') {
+                    // Funny cartoon capture boing/bonk!
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(520, now);
+                    osc.frequency.exponentialRampToValueAtTime(95, now + 0.25);
+                    osc.frequency.exponentialRampToValueAtTime(220, now + 0.42);
+                    gain.gain.setValueAtTime(0.22, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+                    osc.start(now);
+                    osc.stop(now + 0.45);
+                    return;
+                }
+
+                if (type === 'star') {
+                    // Sparkly safe-star chime
+                    [660, 880, 1320].forEach((freq, i) => {
+                        const osc = ctx.createOscillator();
+                        const gain = ctx.createGain();
+                        osc.connect(gain);
+                        gain.connect(ctx.destination);
+                        osc.type = 'sine';
+                        osc.frequency.setValueAtTime(freq, now + i * 0.06);
+                        gain.gain.setValueAtTime(0.12, now + i * 0.06);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.06 + 0.25);
+                        osc.start(now + i * 0.06);
+                        osc.stop(now + i * 0.06 + 0.25);
+                    });
+                    return;
+                }
+
                 const osc = ctx.createOscillator();
                 const gain = ctx.createGain();
                 osc.connect(gain);
                 gain.connect(ctx.destination);
+
                 if (type === 'nudge') {
                     osc.type = 'triangle';
-                    osc.frequency.setValueAtTime(520, ctx.currentTime);
-                    osc.frequency.setValueAtTime(780, ctx.currentTime + 0.12);
-                    gain.gain.setValueAtTime(0.18, ctx.currentTime);
-                    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
-                    osc.start();
-                    osc.stop(ctx.currentTime + 0.35);
+                    osc.frequency.setValueAtTime(520, now);
+                    osc.frequency.setValueAtTime(780, now + 0.12);
+                    gain.gain.setValueAtTime(0.18, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+                    osc.start(now);
+                    osc.stop(now + 0.35);
                 } else if (type === 'airhorn') {
                     osc.type = 'sawtooth';
-                    osc.frequency.setValueAtTime(380, ctx.currentTime);
-                    osc.frequency.linearRampToValueAtTime(420, ctx.currentTime + 0.1);
-                    osc.frequency.setValueAtTime(390, ctx.currentTime + 0.15);
-                    gain.gain.setValueAtTime(0.2, ctx.currentTime);
-                    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.55);
-                    osc.start();
-                    osc.stop(ctx.currentTime + 0.55);
+                    osc.frequency.setValueAtTime(380, now);
+                    osc.frequency.linearRampToValueAtTime(420, now + 0.1);
+                    osc.frequency.setValueAtTime(390, now + 0.15);
+                    gain.gain.setValueAtTime(0.2, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.55);
+                    osc.start(now);
+                    osc.stop(now + 0.55);
                 } else if (type === 'bruh') {
                     osc.type = 'sawtooth';
-                    osc.frequency.setValueAtTime(160, ctx.currentTime);
-                    osc.frequency.exponentialRampToValueAtTime(65, ctx.currentTime + 0.45);
-                    gain.gain.setValueAtTime(0.22, ctx.currentTime);
-                    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.45);
-                    osc.start();
-                    osc.stop(ctx.currentTime + 0.45);
+                    osc.frequency.setValueAtTime(160, now);
+                    osc.frequency.exponentialRampToValueAtTime(65, now + 0.45);
+                    gain.gain.setValueAtTime(0.22, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+                    osc.start(now);
+                    osc.stop(now + 0.45);
                 } else if (type === 'rizz') {
                     osc.type = 'sine';
-                    osc.frequency.setValueAtTime(440, ctx.currentTime);
-                    osc.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.25);
-                    gain.gain.setValueAtTime(0.18, ctx.currentTime);
-                    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.4);
-                    osc.start();
-                    osc.stop(ctx.currentTime + 0.4);
+                    osc.frequency.setValueAtTime(440, now);
+                    osc.frequency.exponentialRampToValueAtTime(880, now + 0.25);
+                    gain.gain.setValueAtTime(0.18, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.4);
+                    osc.start(now);
+                    osc.stop(now + 0.4);
                 } else if (type === 'sad') {
                     osc.type = 'triangle';
-                    osc.frequency.setValueAtTime(311, ctx.currentTime);
-                    osc.frequency.setValueAtTime(293, ctx.currentTime + 0.22);
-                    osc.frequency.setValueAtTime(277, ctx.currentTime + 0.44);
-                    osc.frequency.linearRampToValueAtTime(230, ctx.currentTime + 0.85);
-                    gain.gain.setValueAtTime(0.2, ctx.currentTime);
-                    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.85);
-                    osc.start();
-                    osc.stop(ctx.currentTime + 0.85);
+                    osc.frequency.setValueAtTime(311, now);
+                    osc.frequency.setValueAtTime(293, now + 0.22);
+                    osc.frequency.setValueAtTime(277, now + 0.44);
+                    osc.frequency.linearRampToValueAtTime(230, now + 0.85);
+                    gain.gain.setValueAtTime(0.2, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.85);
+                    osc.start(now);
+                    osc.stop(now + 0.85);
                 } else if (type === 'win') {
                     osc.type = 'square';
-                    osc.frequency.setValueAtTime(523, ctx.currentTime);
-                    osc.frequency.setValueAtTime(659, ctx.currentTime + 0.12);
-                    osc.frequency.setValueAtTime(784, ctx.currentTime + 0.24);
-                    osc.frequency.setValueAtTime(1046, ctx.currentTime + 0.36);
-                    gain.gain.setValueAtTime(0.14, ctx.currentTime);
-                    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.6);
-                    osc.start();
-                    osc.stop(ctx.currentTime + 0.6);
+                    osc.frequency.setValueAtTime(523, now);
+                    osc.frequency.setValueAtTime(659, now + 0.12);
+                    osc.frequency.setValueAtTime(784, now + 0.24);
+                    osc.frequency.setValueAtTime(1046, now + 0.36);
+                    gain.gain.setValueAtTime(0.14, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.6);
+                    osc.start(now);
+                    osc.stop(now + 0.6);
                 }
             } catch (e) {}
         }
@@ -561,7 +730,7 @@
         // Trigger visual nudge shake
         function triggerNudgeEffect(senderName) {
             roomView.classList.remove('nudge-anim');
-            void roomView.offsetWidth; // trigger reflow
+            void roomView.offsetWidth;
             roomView.classList.add('nudge-anim');
             playChime('nudge');
             if (navigator.vibrate) navigator.vibrate([120, 60, 120]);
@@ -603,13 +772,12 @@
             createRoomBtn.disabled = false;
             joinRoomBtn.disabled = false;
             
-            // Detect if running inside a restricted preview iframe or if PeerJS script failed to load
             const isSandboxed = window.location.href.includes('usercontent') || window.location.protocol === 'blob:' || window.location.protocol === 'about:';
             if (isSandboxed || typeof Peer === 'undefined') {
                 useLocalFallback = true;
                 connectionStatus.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-400"></span> Preview Mode (Host on GitHub Pages for online P2P)`;
             } else {
-                connectionStatus.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400"></span> Serverless P2P Ready`;
+                connectionStatus.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400"></span> Serverless P2P + Cloud Relay Ready`;
             }
 
             // Check if URL already has a #CODE or ?room=CODE parameter
@@ -620,7 +788,6 @@
                 showToast(`Room ${roomFromUrl.toUpperCase()} detected! Enter your nickname to join.`, '👋');
             }
 
-            // Assign fun random default placeholder
             const randomNames = ['Panda', 'Rocket', 'Ninja', 'Sparky', 'Pixel', 'Mochi', 'Cosmo'];
             nicknameInput.placeholder = `e.g. ${randomNames[Math.floor(Math.random() * randomNames.length)]}`;
 
@@ -643,6 +810,13 @@
                     }
                 }
             });
+
+            // Notify peers if tab closes
+            window.addEventListener('beforeunload', () => {
+                if (currentRoomId && myPeerId) {
+                    broadcast({ type: 'leave_room', peerId: myPeerId, nickname });
+                }
+            });
         }
 
         function getValidNickname() {
@@ -658,14 +832,11 @@
                 localChannel.postMessage({ ...payload, _senderPeerId: myPeerId });
                 return;
             }
-            const sentPeers = new Set();
             connections.forEach(conn => {
                 if (conn.open) {
                     conn.send(payload);
-                    sentPeers.add(conn.peer);
                 }
             });
-            // Also publish over WSS relay so friends behind strict mobile carrier CGNAT receive it instantly
             if (mqttClient && mqttClient.connected && currentRoomId) {
                 mqttClient.publish(
                     `viberoom/v1/${currentRoomId}`,
@@ -699,7 +870,6 @@
                         if (onReady) onReady(true);
                     }
                     if (!hostMode) {
-                        // Announce arrival over WSS relay
                         mqttClient.publish(topic, JSON.stringify({
                             type: 'hello',
                             nickname,
@@ -713,7 +883,6 @@
                 try {
                     const data = JSON.parse(messageBuf.toString());
                     if (!data || data._senderPeerId === myPeerId) return;
-                    // Ignore duplicate delivery if already connected via direct WebRTC to this peer
                     const hasDirectWebRtc = connections.some(c => c.peer === data._senderPeerId && c.open);
                     if (hasDirectWebRtc) return;
 
@@ -752,37 +921,50 @@
         }
 
         // Handle incoming P2P messages
+        let pendingJoinConfirmCallback = null;
+
         function handleIncomingData(data, senderConn) {
             if (!data || !data.type) return;
 
             if (data.type === 'hello') {
-                // Guest introduced themselves to Host
                 participants[senderConn.peer] = data.nickname;
                 updateParticipantsUI();
 
-                const joinMsg = {
-                    type: 'system',
-                    text: `${data.nickname} joined the chat! 🎉`,
-                    timestamp: Date.now()
-                };
-                appendMessageToUI(joinMsg);
+                // Deduplicate join announcements if peer connects on both WebRTC & WSS relay
+                if (!announcedPeers.has(senderConn.peer)) {
+                    announcedPeers.add(senderConn.peer);
+                    const joinMsg = {
+                        type: 'system',
+                        text: `${data.nickname} joined the chat! 🎉`,
+                        timestamp: Date.now()
+                    };
+                    appendMessageToUI(joinMsg);
+                    if (isHost) {
+                        broadcast(joinMsg);
+                    }
+                }
 
-                // If host, sync full room state + broadcast updated participants & join message
                 if (isHost) {
                     senderConn.send({
                         type: 'sync_state',
                         participants,
                         ttt: tttState,
                         rps: rpsState,
-                        polls: pollsState
+                        polls: pollsState,
+                        ludo: ludoState
                     });
                     broadcast({ type: 'participants_update', participants });
-                    broadcast(joinMsg);
                 }
             } else if (data.type === 'sync_state') {
+                if (pendingJoinConfirmCallback) {
+                    const cb = pendingJoinConfirmCallback;
+                    pendingJoinConfirmCallback = null;
+                    cb();
+                }
                 participants = data.participants || participants;
                 tttState = data.ttt || tttState;
                 rpsState = data.rps || rpsState;
+                ludoState = data.ludo || ludoState;
                 if (data.polls) {
                     Object.values(data.polls).forEach(poll => {
                         if (!pollsState[poll.id]) {
@@ -795,13 +977,25 @@
                 updateParticipantsUI();
                 renderTicTacToe(tttState);
                 renderRPS(rpsState);
+                renderLudoBoard();
+            } else if (data.type === 'leave_room') {
+                const leftName = participants[data.peerId] || data.nickname || 'A friend';
+                if (participants[data.peerId]) {
+                    delete participants[data.peerId];
+                    announcedPeers.delete(data.peerId);
+                    updateParticipantsUI();
+                    appendMessageToUI({
+                        type: 'system',
+                        text: `${leftName} left the room.`,
+                        timestamp: Date.now()
+                    });
+                }
             } else if (data.type === 'participants_update') {
                 participants = data.participants || participants;
                 updateParticipantsUI();
             } else if (data.type === 'chat' || data.type === 'system') {
                 appendMessageToUI(data);
                 if (isHost) {
-                    // Relay message to other connected guests if >2 people
                     connections.forEach(c => {
                         if (c.peer !== senderConn.peer && c.open) c.send(data);
                     });
@@ -823,6 +1017,16 @@
             } else if (data.type === 'rps_sync') {
                 rpsState = data.rps;
                 renderRPS(rpsState);
+            } else if (data.type === 'ludo_sync') {
+                ludoState = data.ludo;
+                if (data.sfx) playChime(data.sfx);
+                if (data.toast) showToast(data.toast, '🎲');
+                renderLudoBoard();
+                if (isHost) {
+                    connections.forEach(c => {
+                        if (c.peer !== senderConn.peer && c.open) c.send(data);
+                    });
+                }
             } else if (data.type === 'typing') {
                 showRemoteTyping(data.nickname);
                 if (isHost) {
@@ -931,6 +1135,8 @@
 
         // Cleanly reset any active PeerJS & WSS instances
         function cleanupPeer() {
+            announcedPeers.clear();
+            pendingJoinConfirmCallback = null;
             if (peer) {
                 try { peer.destroy(); } catch (e) {}
                 peer = null;
@@ -950,12 +1156,11 @@
         function setupConnection(conn) {
             connections.push(conn);
 
-            // Monitor underlying WebRTC ICE state for cross-network firewall diagnostics
             if (conn.peerConnection) {
                 conn.peerConnection.oniceconnectionstatechange = () => {
                     const state = conn.peerConnection.iceConnectionState;
                     if (state === 'failed') {
-                        showToast('Network firewall blocked P2P! Try switching Wi-Fi/Mobile Data.', '🛡️');
+                        showToast('Direct P2P blocked — using Cloud Relay!', '🛡️');
                     }
                 };
             }
@@ -965,6 +1170,7 @@
             conn.on('close', () => {
                 const leftName = participants[conn.peer] || 'A friend';
                 delete participants[conn.peer];
+                announcedPeers.delete(conn.peer);
                 connections = connections.filter(c => c.peer !== conn.peer);
                 updateParticipantsUI();
                 const leaveMsg = {
@@ -988,6 +1194,7 @@
             participants = { [myPeerId]: nickname };
             tttState = { board: Array(9).fill(''), turn: 'X', winner: '' };
             rpsState = { moves: {} };
+            ludoState = createInitialLudoState();
 
             if (localChannel) localChannel.close();
             localChannel = new BroadcastChannel(`viberoom-${roomId}`);
@@ -1017,6 +1224,7 @@
 
         // Create a New Chat Room (Acts as P2P Host)
         createRoomBtn.addEventListener('click', () => {
+            getAudioCtx();
             nickname = getValidNickname();
             const newRoomId = generateRoomId();
             const peerRoomKey = `viberoom-${newRoomId}`;
@@ -1036,7 +1244,6 @@
             const startTimeout = setTimeout(() => {
                 if (!currentRoomId && !peerInitFailed) {
                     if (isHosted) {
-                        // On a real hosted site, never silently drop to local-only mode
                         createRoomBtn.disabled = false;
                         createRoomBtn.innerHTML = `<span>🚀</span><span>Start New Chat Room</span>`;
                         showToast('Signaling server slow — tap Start again!', '⏳');
@@ -1075,8 +1282,8 @@
                 tttState = { board: Array(9).fill(''), turn: 'X', winner: '' };
                 rpsState = { moves: {} };
                 pollsState = {};
+                ludoState = createInitialLudoState();
 
-                // Also open WSS cross-network relay so friends on 4G/5G carrier NAT can join seamlessly
                 connectWssRelay(newRoomId, true);
 
                 enterRoom(newRoomId);
@@ -1094,7 +1301,6 @@
                 setupConnection(conn);
             });
 
-            // Auto-reconnect to signaling server if mobile browser paused when switching apps to share link
             peer.on('disconnected', () => {
                 if (peer && !peer.destroyed) {
                     try { peer.reconnect(); } catch (e) {}
@@ -1124,8 +1330,9 @@
             });
         });
 
-        // Join an Existing Room (Connects directly to Host Peer)
+        // Join an Existing Room (Connects directly to Host Peer or WSS Relay)
         joinRoomBtn.addEventListener('click', () => {
+            getAudioCtx();
             const code = parseRoomCode(joinCodeInput.value);
             if (!code) {
                 showToast('Please enter a valid Room Code or URL.', '⚠️');
@@ -1164,6 +1371,7 @@
                 const finishJoin = (viaRelay = false) => {
                     if (joinedRoom) return;
                     joinedRoom = true;
+                    clearTimeout(timeout);
                     currentRoomId = code;
                     participants = { [myPeerId]: nickname };
                     pollsState = {};
@@ -1176,31 +1384,25 @@
                     }
                 };
 
-                // Start WSS cross-network relay in parallel so strict mobile CGNAT connects within ~2 seconds
-                connectWssRelay(code, false, (relayOk) => {
-                    if (relayOk) {
-                        setTimeout(() => {
-                            if (!joinedRoom) finishJoin(true);
-                        }, 1800);
-                    }
-                });
+                // Require host's sync_state confirmation so invalid/offline room codes don't ghost-join
+                pendingJoinConfirmCallback = () => finishJoin(true);
+
+                connectWssRelay(code, false);
 
                 const conn = peer.connect(`viberoom-${code}`, { reliable: true });
 
                 const timeout = setTimeout(() => {
                     if (!joinedRoom && !conn.open) {
-                        showToast('Host unreachable! Make sure your friend keeps their room tab open.', '🔍');
+                        showToast('Host offline or invalid room code! Ask friend to keep tab open.', '🔍');
                         joinRoomBtn.disabled = false;
                         joinRoomBtn.textContent = 'Join';
                         cleanupPeer();
                     }
-                }, 12000);
+                }, 10000);
 
                 conn.on('open', () => {
-                    clearTimeout(timeout);
                     setupConnection(conn);
                     finishJoin(false);
-                    // Introduce self to host via direct WebRTC
                     conn.send({ type: 'hello', nickname });
                 });
 
@@ -1212,15 +1414,7 @@
             peer.on('error', (err) => {
                 console.warn('Peer join error:', err);
                 if (err.type === 'peer-unavailable') {
-                    // Wait briefly in case WSS relay connects; otherwise notify host is offline
-                    setTimeout(() => {
-                        if (!currentRoomId) {
-                            showToast('Host offline or room closed! Ask friend to keep tab open.', '🔍');
-                            joinRoomBtn.disabled = false;
-                            joinRoomBtn.textContent = 'Join';
-                            cleanupPeer();
-                        }
-                    }, 2500);
+                    // WSS relay may still connect if host is behind strict NAT; timeout handles final failure
                     return;
                 }
                 if (isHosted) {
@@ -1276,6 +1470,7 @@
             chatMessages.appendChild(inviteCard);
 
             updateParticipantsUI();
+            renderLudoBoard();
             renderTicTacToe(tttState);
             renderRPS(rpsState);
         }
@@ -1300,7 +1495,6 @@
                     ? new Date(msg.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
                     : '';
 
-                // Check if message is only 1-3 emojis for jumbo display
                 const isJumboEmoji = /^(\p{Emoji_Presentation}|\p{Extended_Pictographic}){1,3}$/u.test(msg.text.trim());
 
                 wrapper.className += ` flex flex-col ${isMe ? 'items-end' : 'items-start'} group`;
@@ -1327,7 +1521,6 @@
                     </div>
                 `;
 
-                // Auto-vanish if sent in Ghost Mode
                 if (msg.ghost) {
                     setTimeout(() => {
                         wrapper.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
@@ -1341,7 +1534,7 @@
                 const bubble = wrapper.querySelector('.msg-bubble');
                 bubble.addEventListener('click', () => {
                     if (!msg.id) return;
-                    const reactions = ['💀', '❤️', '😂', '🔥', '🧢'];
+                    const reactions = ['💀', '❤️', '😂', '🔥', '🫶', '👑'];
                     const pill = wrapper.querySelector('.reaction-pill');
                     const current = pill.textContent;
                     const nextIdx = reactions.indexOf(current) + 1;
@@ -1529,7 +1722,23 @@
             sendMessage(messageInput.value);
         });
 
-        // Quick Emoji & Slang Buttons
+        // Emoji Drawer & Quick Buttons
+        const emojiDrawer = document.getElementById('emoji-drawer');
+        document.getElementById('toggle-emoji-drawer-btn').addEventListener('click', () => {
+            emojiDrawer.classList.toggle('hidden');
+        });
+
+        document.querySelectorAll('.emoji-pick').forEach(btn => {
+            btn.addEventListener('click', () => {
+                messageInput.value += btn.textContent;
+                messageInput.focus();
+            });
+            btn.addEventListener('dblclick', () => {
+                sendMessage(btn.textContent);
+                emojiDrawer.classList.add('hidden');
+            });
+        });
+
         document.querySelectorAll('.emoji-quick, .slang-quick').forEach(btn => {
             btn.addEventListener('click', () => {
                 sendMessage(btn.textContent);
@@ -1543,6 +1752,9 @@
 
         // Leave Room
         document.getElementById('leave-room-btn').addEventListener('click', () => {
+            if (currentRoomId && myPeerId) {
+                broadcast({ type: 'leave_room', peerId: myPeerId, nickname });
+            }
             cleanupPeer();
             currentRoomId = null;
             pollsState = {};
@@ -1562,18 +1774,24 @@
         const gamesPanel = document.getElementById('games-panel');
         document.getElementById('toggle-games-btn').addEventListener('click', () => {
             gamesPanel.classList.toggle('hidden');
+            if (!gamesPanel.classList.contains('hidden') && !gameLudo.classList.contains('hidden')) {
+                renderLudoBoard();
+            }
         });
         document.getElementById('close-games-btn').addEventListener('click', () => {
             gamesPanel.classList.add('hidden');
         });
 
         // Game Tabs Switching
+        const tabLudo = document.getElementById('tab-ludo');
         const tabTtt = document.getElementById('tab-ttt');
         const tabRps = document.getElementById('tab-rps');
         const tabDraw = document.getElementById('tab-draw');
         const tabTod = document.getElementById('tab-tod');
         const tabVibe = document.getElementById('tab-vibe');
         const tabTap = document.getElementById('tab-tap');
+
+        const gameLudo = document.getElementById('game-ludo');
         const gameTtt = document.getElementById('game-ttt');
         const gameRps = document.getElementById('game-rps');
         const gameDraw = document.getElementById('game-draw');
@@ -1582,27 +1800,387 @@
         const gameTap = document.getElementById('game-tap');
 
         function switchGameTab(activeTab, activePanel) {
-            [tabTtt, tabRps, tabDraw, tabTod, tabVibe, tabTap].forEach(t => {
+            [tabLudo, tabTtt, tabRps, tabDraw, tabTod, tabVibe, tabTap].forEach(t => {
                 t.classList.remove('bg-indigo-600', 'text-white');
                 t.classList.add('bg-slate-700', 'text-slate-300');
             });
-            [gameTtt, gameRps, gameDraw, gameTod, gameVibe, gameTap].forEach(p => p.classList.add('hidden'));
+            [gameLudo, gameTtt, gameRps, gameDraw, gameTod, gameVibe, gameTap].forEach(p => p.classList.add('hidden'));
 
             activeTab.classList.remove('bg-slate-700', 'text-slate-300');
             activeTab.classList.add('bg-indigo-600', 'text-white');
             activePanel.classList.remove('hidden');
 
-            if (activePanel === gameDraw) {
+            if (activePanel === gameLudo) {
+                renderLudoBoard();
+            } else if (activePanel === gameDraw) {
                 resizeDoodleCanvas();
             }
         }
 
+        tabLudo.addEventListener('click', () => switchGameTab(tabLudo, gameLudo));
         tabTtt.addEventListener('click', () => switchGameTab(tabTtt, gameTtt));
         tabRps.addEventListener('click', () => switchGameTab(tabRps, gameRps));
         tabDraw.addEventListener('click', () => switchGameTab(tabDraw, gameDraw));
         tabTod.addEventListener('click', () => switchGameTab(tabTod, gameTod));
         tabVibe.addEventListener('click', () => switchGameTab(tabVibe, gameVibe));
         tabTap.addEventListener('click', () => switchGameTab(tabTap, gameTap));
+
+        // --- 0. 1v1 CLASSIC LUDO ---
+        const ludoCanvas = document.getElementById('ludo-canvas');
+        const ludoCtx = ludoCanvas.getContext('2d');
+        const ludoRollBtn = document.getElementById('ludo-roll-btn');
+        const ludoDiceFace = document.getElementById('ludo-dice-face');
+        const ludoStatusEl = document.getElementById('ludo-status');
+        const ludoRoleBadge = document.getElementById('ludo-role-badge');
+        const ludoScoreBadge = document.getElementById('ludo-score-badge');
+
+        // 52-cell clockwise outer track coordinates [col, row] on 15x15 Ludo grid
+        const LUDO_MAIN_PATH = [
+            [1,6],[2,6],[3,6],[4,6],[5,6],
+            [6,5],[6,4],[6,3],[6,2],[6,1],[6,0],
+            [7,0],[8,0],
+            [8,1],[8,2],[8,3],[8,4],[8,5],
+            [9,6],[10,6],[11,6],[12,6],[13,6],[14,6],
+            [14,7],[14,8],
+            [13,8],[12,8],[11,8],[10,8],[9,8],
+            [8,9],[8,10],[8,11],[8,12],[8,13],[8,14],
+            [7,14],[6,14],
+            [6,13],[6,12],[6,11],[6,10],[6,9],
+            [5,8],[4,8],[3,8],[2,8],[1,8],[0,8],
+            [0,7],[0,6]
+        ];
+        const LUDO_RED_STRETCH = [[1,7],[2,7],[3,7],[4,7],[5,7],[6,7]];
+        const LUDO_YELLOW_STRETCH = [[13,7],[12,7],[11,7],[10,7],[9,7],[8,7]];
+        const LUDO_SAFE_GLOBAL = new Set([0, 8, 13, 21, 26, 34, 39, 47]);
+        const LUDO_YARDS = {
+            red: [[1.8,1.8],[3.6,1.8],[1.8,3.6],[3.6,3.6]],
+            yellow: [[10.8,10.8],[12.6,10.8],[10.8,12.6],[12.6,12.6]]
+        };
+        const DICE_EMOJIS = ['🎲', '1️⃣', '2️⃣', '3️⃣', '4️⃣', '5️⃣', '6️⃣'];
+
+        function getLudoCoords(color, tokenIdx, step) {
+            if (step === -1) return LUDO_YARDS[color][tokenIdx];
+            if (step >= 56) {
+                return color === 'red' ? [6.4 + (tokenIdx % 2) * 0.45, 6.7 + Math.floor(tokenIdx / 2) * 0.5] : [8.1 + (tokenIdx % 2) * 0.45, 6.7 + Math.floor(tokenIdx / 2) * 0.5];
+            }
+            if (step <= 50) {
+                const offset = color === 'red' ? 0 : 26;
+                return LUDO_MAIN_PATH[(step + offset) % 52];
+            }
+            const stretchIdx = step - 51;
+            return color === 'red' ? LUDO_RED_STRETCH[stretchIdx] : LUDO_YELLOW_STRETCH[stretchIdx];
+        }
+
+        function getGlobalTrackIndex(color, step) {
+            if (step < 0 || step > 50) return -1;
+            const offset = color === 'red' ? 0 : 26;
+            return (step + offset) % 52;
+        }
+
+        function getValidLudoMoves(color, diceVal) {
+            if (!diceVal) return [];
+            const tokens = ludoState.tokens[color];
+            const valid = [];
+            tokens.forEach((step, idx) => {
+                if (step === -1 && diceVal === 6) valid.push(idx);
+                else if (step >= 0 && step + diceVal <= 56) valid.push(idx);
+            });
+            return valid;
+        }
+
+        function renderLudoBoard() {
+            const rect = ludoCanvas.parentElement.getBoundingClientRect();
+            const size = Math.max(220, Math.floor(rect.width - 12));
+            const dpr = window.devicePixelRatio || 1;
+            ludoCanvas.width = size * dpr;
+            ludoCanvas.height = size * dpr;
+            ludoCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+            const cell = size / 15;
+            ludoCtx.clearRect(0, 0, size, size);
+
+            // Base grid background
+            ludoCtx.fillStyle = '#f8fafc';
+            ludoCtx.fillRect(0, 0, size, size);
+
+            // 4 Corner Yards (Red Top-Left, Green Top-Right, Yellow Bottom-Right, Blue Bottom-Left)
+            const drawYard = (gx, gy, outerColor, spotPositions) => {
+                ludoCtx.fillStyle = outerColor;
+                ludoCtx.fillRect(gx * cell, gy * cell, 6 * cell, 6 * cell);
+                ludoCtx.fillStyle = '#ffffff';
+                ludoCtx.beginPath();
+                ludoCtx.roundRect((gx + 0.85) * cell, (gy + 0.85) * cell, 4.3 * cell, 4.3 * cell, 10);
+                ludoCtx.fill();
+                spotPositions.forEach(([sx, sy]) => {
+                    ludoCtx.fillStyle = outerColor;
+                    ludoCtx.beginPath();
+                    ludoCtx.arc((sx + 0.3) * cell, (sy + 0.3) * cell, cell * 0.42, 0, Math.PI * 2);
+                    ludoCtx.fill();
+                });
+            };
+            drawYard(0, 0, '#e11d48', LUDO_YARDS.red);
+            drawYard(9, 0, '#10b981', [[10.8,1.8],[12.6,1.8],[10.8,3.6],[12.6,3.6]]);
+            drawYard(9, 9, '#eab308', LUDO_YARDS.yellow);
+            drawYard(0, 9, '#3b82f6', [[1.8,10.8],[3.6,10.8],[1.8,12.6],[3.6,12.6]]);
+
+            // Home Stretch Colored Lanes
+            ludoCtx.fillStyle = '#fda4af';
+            LUDO_RED_STRETCH.slice(0, 5).forEach(([cx, cy]) => ludoCtx.fillRect(cx * cell, cy * cell, cell, cell));
+            ludoCtx.fillStyle = '#fde047';
+            LUDO_YELLOW_STRETCH.slice(0, 5).forEach(([cx, cy]) => ludoCtx.fillRect(cx * cell, cy * cell, cell, cell));
+            ludoCtx.fillStyle = '#6ee7b7';
+            [[7,1],[7,2],[7,3],[7,4],[7,5]].forEach(([cx, cy]) => ludoCtx.fillRect(cx * cell, cy * cell, cell, cell));
+            ludoCtx.fillStyle = '#93c5fd';
+            [[7,13],[7,12],[7,11],[7,10],[7,9]].forEach(([cx, cy]) => ludoCtx.fillRect(cx * cell, cy * cell, cell, cell));
+
+            // Start Squares
+            ludoCtx.fillStyle = '#e11d48';
+            ludoCtx.fillRect(1 * cell, 6 * cell, cell, cell);
+            ludoCtx.fillStyle = '#eab308';
+            ludoCtx.fillRect(13 * cell, 8 * cell, cell, cell);
+
+            // Grid Lines on Arms
+            ludoCtx.strokeStyle = '#cbd5e1';
+            ludoCtx.lineWidth = 1;
+            for (let r = 0; r < 15; r++) {
+                for (let c = 0; c < 15; c++) {
+                    const inCross = (c >= 6 && c <= 8) || (r >= 6 && r <= 8);
+                    const inCenter = c >= 6 && c <= 8 && r >= 6 && r <= 8;
+                    if (inCross && !inCenter) {
+                        ludoCtx.strokeRect(c * cell, r * cell, cell, cell);
+                    }
+                }
+            }
+
+            // Safe Star Icons
+            ludoCtx.fillStyle = '#64748b';
+            ludoCtx.font = `bold ${Math.floor(cell * 0.65)}px sans-serif`;
+            ludoCtx.textAlign = 'center';
+            ludoCtx.textBaseline = 'middle';
+            LUDO_SAFE_GLOBAL.forEach(gIdx => {
+                const [sx, sy] = LUDO_MAIN_PATH[gIdx];
+                if (gIdx === 0 || gIdx === 26) ludoCtx.fillStyle = '#ffffff';
+                else ludoCtx.fillStyle = '#64748b';
+                ludoCtx.fillText('★', (sx + 0.5) * cell, (sy + 0.54) * cell);
+            });
+
+            // Center 3x3 Home Triangles
+            const cx0 = 6 * cell, cy0 = 6 * cell, cw = 3 * cell, mid = 7.5 * cell;
+            const drawTri = (p1, p2, col) => {
+                ludoCtx.fillStyle = col;
+                ludoCtx.beginPath();
+                ludoCtx.moveTo(mid, mid);
+                ludoCtx.lineTo(p1[0], p1[1]);
+                ludoCtx.lineTo(p2[0], p2[1]);
+                ludoCtx.closePath();
+                ludoCtx.fill();
+            };
+            drawTri([cx0, cy0], [cx0, cy0 + cw], '#e11d48');
+            drawTri([cx0, cy0], [cx0 + cw, cy0], '#10b981');
+            drawTri([cx0 + cw, cy0], [cx0 + cw, cy0 + cw], '#eab308');
+            drawTri([cx0, cy0 + cw], [cx0 + cw, cy0 + cw], '#3b82f6');
+
+            // Draw Tokens (Red & Yellow)
+            const myColor = isHost ? 'red' : 'yellow';
+            const validMoves = (ludoState.turn === myColor && ludoState.rolled)
+                ? getValidLudoMoves(myColor, ludoState.dice)
+                : [];
+
+            ['red', 'yellow'].forEach(color => {
+                ludoState.tokens[color].forEach((step, idx) => {
+                    const [gx, gy] = getLudoCoords(color, idx, step);
+                    const px = (gx + (step === -1 ? 0.3 : 0.5)) * cell;
+                    const py = (gy + (step === -1 ? 0.3 : 0.5)) * cell;
+                    const isMovable = color === myColor && validMoves.includes(idx);
+
+                    if (isMovable) {
+                        ludoCtx.strokeStyle = '#ffffff';
+                        ludoCtx.lineWidth = 3;
+                        ludoCtx.beginPath();
+                        ludoCtx.arc(px, py, cell * 0.44, 0, Math.PI * 2);
+                        ludoCtx.stroke();
+                    }
+
+                    ludoCtx.fillStyle = color === 'red' ? '#be123c' : '#ca8a04';
+                    ludoCtx.beginPath();
+                    ludoCtx.arc(px, py + 1.5, cell * 0.34, 0, Math.PI * 2);
+                    ludoCtx.fill();
+
+                    ludoCtx.fillStyle = color === 'red' ? '#fb7185' : '#fde047';
+                    ludoCtx.beginPath();
+                    ludoCtx.arc(px, py, cell * 0.32, 0, Math.PI * 2);
+                    ludoCtx.fill();
+
+                    ludoCtx.strokeStyle = '#0f172a';
+                    ludoCtx.lineWidth = 1.5;
+                    ludoCtx.stroke();
+                });
+            });
+
+            // Update Status & Controls
+            const redHome = ludoState.tokens.red.filter(s => s >= 56).length;
+            const yellowHome = ludoState.tokens.yellow.filter(s => s >= 56).length;
+            ludoScoreBadge.textContent = `Home: 🔴 ${redHome}/4 • 🟡 ${yellowHome}/4`;
+            ludoRoleBadge.textContent = isHost ? 'You: Red 🔴' : 'You: Yellow 🟡';
+            ludoRoleBadge.className = isHost
+                ? 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/40'
+                : 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40';
+
+            ludoDiceFace.textContent = DICE_EMOJIS[ludoState.dice || 0];
+
+            if (ludoState.winner) {
+                const winLabel = ludoState.winner === 'red' ? 'Red 🔴' : 'Yellow 🟡';
+                ludoStatusEl.textContent = `👑 ${winLabel} Wins the Ludo Match!`;
+                ludoRollBtn.disabled = true;
+            } else {
+                const isMyTurn = ludoState.turn === myColor;
+                const turnLabel = ludoState.turn === 'red' ? 'Red 🔴' : 'Yellow 🟡';
+                if (isMyTurn) {
+                    ludoStatusEl.textContent = ludoState.rolled
+                        ? `Rolled ${ludoState.dice}! Tap a highlighted token.`
+                        : `Your Turn (${turnLabel}) — Roll Dice!`;
+                    ludoRollBtn.disabled = ludoState.rolled;
+                } else {
+                    ludoStatusEl.textContent = ludoState.rolled
+                        ? `${turnLabel} rolled ${ludoState.dice}...`
+                        : `Waiting for ${turnLabel} to roll...`;
+                    ludoRollBtn.disabled = true;
+                }
+            }
+        }
+
+        ludoRollBtn.addEventListener('click', () => {
+            if (!currentRoomId || ludoState.winner) return;
+            const myColor = isHost ? 'red' : 'yellow';
+            if (ludoState.turn !== myColor || ludoState.rolled) return;
+
+            const roll = Math.floor(Math.random() * 6) + 1;
+            ludoState.dice = roll;
+            ludoState.rolled = true;
+            playChime('dice');
+
+            ludoDiceFace.classList.remove('dice-roll-anim');
+            void ludoDiceFace.offsetWidth;
+            ludoDiceFace.classList.add('dice-roll-anim');
+
+            const validMoves = getValidLudoMoves(myColor, roll);
+            if (validMoves.length === 0) {
+                // No valid move — pass turn automatically after brief pause
+                renderLudoBoard();
+                broadcast({ type: 'ludo_sync', ludo: ludoState, sfx: 'dice' });
+                setTimeout(() => {
+                    ludoState.turn = myColor === 'red' ? 'yellow' : 'red';
+                    ludoState.rolled = false;
+                    renderLudoBoard();
+                    broadcast({ type: 'ludo_sync', ludo: ludoState });
+                }, 950);
+            } else if (validMoves.length === 1) {
+                // Auto-move when only 1 legal token can move for smooth mobile UX
+                renderLudoBoard();
+                broadcast({ type: 'ludo_sync', ludo: ludoState, sfx: 'dice' });
+                setTimeout(() => executeLudoMove(myColor, validMoves[0]), 400);
+            } else {
+                renderLudoBoard();
+                broadcast({ type: 'ludo_sync', ludo: ludoState, sfx: 'dice' });
+            }
+        });
+
+        ludoCanvas.addEventListener('click', (e) => {
+            if (!currentRoomId || ludoState.winner) return;
+            const myColor = isHost ? 'red' : 'yellow';
+            if (ludoState.turn !== myColor || !ludoState.rolled) return;
+
+            const rect = ludoCanvas.getBoundingClientRect();
+            const clickGX = ((e.clientX - rect.left) / rect.width) * 15;
+            const clickGY = ((e.clientY - rect.top) / rect.height) * 15;
+
+            const validMoves = getValidLudoMoves(myColor, ludoState.dice);
+            let chosenIdx = -1;
+            let bestDist = 1.4;
+
+            validMoves.forEach(idx => {
+                const step = ludoState.tokens[myColor][idx];
+                const [gx, gy] = getLudoCoords(myColor, idx, step);
+                const tx = gx + (step === -1 ? 0.3 : 0.5);
+                const ty = gy + (step === -1 ? 0.3 : 0.5);
+                const dist = Math.hypot(clickGX - tx, clickGY - ty);
+                if (dist < bestDist) {
+                    bestDist = dist;
+                    chosenIdx = idx;
+                }
+            });
+
+            if (chosenIdx !== -1) {
+                executeLudoMove(myColor, chosenIdx);
+            }
+        });
+
+        function executeLudoMove(color, tokenIdx) {
+            const diceVal = ludoState.dice;
+            const currentStep = ludoState.tokens[color][tokenIdx];
+            const nextStep = currentStep === -1 ? 0 : currentStep + diceVal;
+            ludoState.tokens[color][tokenIdx] = nextStep;
+
+            let sfxToPlay = 'hop';
+            let toastMsg = '';
+            let bonusTurn = diceVal === 6;
+
+            // Check Safe Star or Opponent Capture on main outer loop
+            const newGlobal = getGlobalTrackIndex(color, nextStep);
+            if (newGlobal !== -1) {
+                if (LUDO_SAFE_GLOBAL.has(newGlobal)) {
+                    sfxToPlay = 'star';
+                } else {
+                    const oppColor = color === 'red' ? 'yellow' : 'red';
+                    ludoState.tokens[oppColor].forEach((oppStep, oppIdx) => {
+                        if (getGlobalTrackIndex(oppColor, oppStep) === newGlobal) {
+                            ludoState.tokens[oppColor][oppIdx] = -1;
+                            sfxToPlay = 'bonk';
+                            bonusTurn = true;
+                            toastMsg = `💥 BONK! ${color === 'red' ? 'Red' : 'Yellow'} captured a token!`;
+                        }
+                    });
+                }
+            }
+
+            if (nextStep === 56) {
+                sfxToPlay = 'star';
+                bonusTurn = true;
+            }
+
+            // Check Victory (all 4 tokens at step 56)
+            if (ludoState.tokens[color].every(s => s >= 56)) {
+                ludoState.winner = color;
+                sfxToPlay = 'win';
+                toastMsg = `👑 ${color === 'red' ? 'Red' : 'Yellow'} wins Ludo!`;
+            } else {
+                ludoState.rolled = false;
+                if (!bonusTurn) {
+                    ludoState.turn = color === 'red' ? 'yellow' : 'red';
+                }
+            }
+
+            playChime(sfxToPlay);
+            if (toastMsg) showToast(toastMsg, '🎲');
+            renderLudoBoard();
+            broadcast({ type: 'ludo_sync', ludo: ludoState, sfx: sfxToPlay, toast: toastMsg });
+        }
+
+        document.getElementById('ludo-reset-btn').addEventListener('click', () => {
+            if (!currentRoomId) return;
+            ludoState = createInitialLudoState();
+            renderLudoBoard();
+            broadcast({ type: 'ludo_sync', ludo: ludoState });
+        });
+
+        window.addEventListener('resize', () => {
+            if (!gamesPanel.classList.contains('hidden') && !gameLudo.classList.contains('hidden')) {
+                renderLudoBoard();
+            }
+            if (!gameDraw.classList.contains('hidden')) {
+                resizeDoodleCanvas();
+            }
+        });
 
         // --- 1. TIC-TAC-TOE ---
         const tttBoardEl = document.getElementById('ttt-board');
@@ -1663,6 +2241,7 @@
             const nextTurn = tttState.turn === 'X' ? 'O' : 'X';
 
             tttState = { board: newBoard, turn: nextTurn, winner };
+            if (winner && winner !== 'DRAW') playChime('win');
             renderTicTacToe(tttState);
             broadcast({ type: 'ttt_update', ttt: tttState });
         }
@@ -1745,7 +2324,7 @@
             broadcast({ type: 'rps_sync', rps: rpsState });
         });
 
-        // --- 3. SHARED DOODLE PAD ---
+        // --- 3. SHARED DOODLE PAD (Preserves strokes on resize) ---
         const doodleCanvas = document.getElementById('doodle-canvas');
         const doodleCtx = doodleCanvas.getContext('2d');
         let isDrawing = false;
@@ -1755,13 +2334,20 @@
         function resizeDoodleCanvas() {
             const rect = doodleCanvas.parentElement.getBoundingClientRect();
             if (rect.width > 0 && rect.height > 0) {
+                let snapshot = null;
+                if (doodleCanvas.width > 0 && doodleCanvas.height > 0) {
+                    snapshot = document.createElement('canvas');
+                    snapshot.width = doodleCanvas.width;
+                    snapshot.height = doodleCanvas.height;
+                    snapshot.getContext('2d').drawImage(doodleCanvas, 0, 0);
+                }
                 doodleCanvas.width = rect.width;
                 doodleCanvas.height = rect.height;
+                if (snapshot) {
+                    doodleCtx.drawImage(snapshot, 0, 0, doodleCanvas.width, doodleCanvas.height);
+                }
             }
         }
-        window.addEventListener('resize', () => {
-            if (!gameDraw.classList.contains('hidden')) resizeDoodleCanvas();
-        });
 
         document.querySelectorAll('.draw-color').forEach(btn => {
             btn.addEventListener('click', () => {
@@ -1872,10 +2458,12 @@
             triggerTodAction('🔥 DARE', pick);
         });
         document.getElementById('btn-coin').addEventListener('click', () => {
+            playChime('dice');
             const side = Math.random() < 0.5 ? 'HEADS 🦅' : 'TAILS 🪙';
             triggerTodAction('🪙 COIN FLIP', `Result: ${side}`);
         });
         document.getElementById('btn-dice').addEventListener('click', () => {
+            playChime('dice');
             const roll = Math.floor(Math.random() * 6) + 1;
             triggerTodAction('🎲 DICE ROLL', `You rolled a ${roll}!`);
         });
@@ -1913,11 +2501,13 @@
         }
 
         document.getElementById('btn-aura').addEventListener('click', () => {
+            playChime('rizz');
             const pick = auraVerdicts[Math.floor(Math.random() * auraVerdicts.length)];
             triggerVibeAction('✨ AURA METER', `${nickname}: ${pick}`);
         });
 
         document.getElementById('btn-sus').addEventListener('click', () => {
+            playChime('bruh');
             const pct = Math.floor(Math.random() * 101);
             const note = pct > 75 ? '🚨 ULTRA SUS! Vote them out!' : pct > 40 ? '🤨 Kinda sketchy ngl...' : '😇 Pure & innocent bestie.';
             triggerVibeAction('🚨 SUS SCANNER', `${nickname} is ${pct}% Sus — ${note}`);
@@ -1929,6 +2519,7 @@
         });
 
         document.getElementById('btn-ship').addEventListener('click', () => {
+            playChime('star');
             const names = Object.values(participants);
             const p1 = names[0] || nickname;
             const p2 = names[1] || 'Bestie';
@@ -1938,7 +2529,7 @@
 
         // --- 6. EMOJI RAIN CELEBRATION ---
         function spawnEmojiRain(emoji = '🎉') {
-            const emojis = ['💀', '😭', '🔥', '🧢', '✨', '💅', '🗿'];
+            const emojis = ['💀', '😭', '🔥', '🧢', '✨', '💅', '🗿', '🫶', '👑', '🥳'];
             for (let i = 0; i < 18; i++) {
                 const drop = document.createElement('div');
                 drop.textContent = emoji === 'RANDOM' ? emojis[i % emojis.length] : emoji;
@@ -1964,6 +2555,7 @@
 
         document.getElementById('emoji-rain-btn').addEventListener('click', () => {
             if (!currentRoomId) return;
+            playChime('star');
             spawnEmojiRain('RANDOM');
             broadcast({ type: 'emoji_rain', emoji: 'RANDOM' });
         });
@@ -2006,6 +2598,7 @@
                         playChime('win');
                     } else if (friendScore > tapMyScore) {
                         tapStatusEl.textContent = `💀 Friend Wins (${friendScore} vs ${tapMyScore})!`;
+                        playChime('sad');
                     } else {
                         tapStatusEl.textContent = `🤝 Tie Game (${tapMyScore} taps each)!`;
                     }
