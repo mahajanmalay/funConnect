@@ -42,6 +42,12 @@
         .nudge-anim {
             animation: nudgeShake 0.45s ease-in-out;
         }
+        /* Prevent mobile horizontal overflow and rubber-band scrolling */
+        html, body {
+            overscroll-behavior: none;
+            overflow-x: hidden;
+            width: 100%;
+        }
     </style>
 </head>
 <body class="h-[100dvh] max-h-[100dvh] flex flex-col overflow-hidden select-none sm:select-auto">
@@ -304,9 +310,10 @@
         // Shared Game States
         let tttState = { board: Array(9).fill(''), turn: 'X', winner: '' };
         let rpsState = { moves: {} };
-        let pollsState = {}; // { pollId: { question, optA, optB, votes: { peerId: 'A'|'B' } } }
+        let pollsState = {}; // { pollId: { id, creator, question, optA, optB, votes: { peerId: 'A'|'B' } } }
         let typingTimeout = null;
         let lastTypingSent = 0;
+        let peerInitFailed = false;
 
         // DOM Elements
         const lobbyView = document.getElementById('lobby-view');
@@ -327,6 +334,16 @@
         // Reliable Clipboard Helper
         function copyTextToClipboard(text, label = 'Invite') {
             if (!text) return;
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(text).then(() => {
+                    showToast(`${label} copied: ${text}`, '📋');
+                }).catch(() => fallbackCopy(text, label));
+            } else {
+                fallbackCopy(text, label);
+            }
+        }
+
+        function fallbackCopy(text, label) {
             const helper = document.getElementById('clipboard-helper');
             helper.value = text;
             helper.select();
@@ -335,7 +352,7 @@
                 document.execCommand('copy');
                 showToast(`${label} copied: ${text}`, '📋');
             } catch (err) {
-                showToast('Could not copy automatically. Code: ' + text, '⚠️');
+                showToast('Copy manually: ' + text, '⚠️');
             }
         }
 
@@ -417,9 +434,9 @@
             createRoomBtn.disabled = false;
             joinRoomBtn.disabled = false;
             
-            // Detect if running inside a restricted preview iframe (like Google UserContent / Canvas)
+            // Detect if running inside a restricted preview iframe or if PeerJS script failed to load
             const isSandboxed = window.location.href.includes('usercontent') || window.location.protocol === 'blob:' || window.location.protocol === 'about:';
-            if (isSandboxed) {
+            if (isSandboxed || typeof Peer === 'undefined') {
                 useLocalFallback = true;
                 connectionStatus.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-400"></span> Preview Mode (Host on GitHub Pages for online P2P)`;
             } else {
@@ -437,6 +454,14 @@
             // Assign fun random default placeholder
             const randomNames = ['Panda', 'Rocket', 'Ninja', 'Sparky', 'Pixel', 'Mochi', 'Cosmo'];
             nicknameInput.placeholder = `e.g. ${randomNames[Math.floor(Math.random() * randomNames.length)]}`;
+
+            // Keep chat input visible when mobile virtual keyboard opens
+            if (window.visualViewport) {
+                window.visualViewport.addEventListener('resize', () => {
+                    document.body.style.height = window.visualViewport.height + 'px';
+                    chatMessages.scrollTop = chatMessages.scrollHeight;
+                });
+            }
         }
 
         function getValidNickname() {
@@ -491,7 +516,8 @@
                         type: 'sync_state',
                         participants,
                         ttt: tttState,
-                        rps: rpsState
+                        rps: rpsState,
+                        polls: pollsState
                     });
                     broadcast({ type: 'participants_update', participants });
                     broadcast(joinMsg);
@@ -500,6 +526,15 @@
                 participants = data.participants || participants;
                 tttState = data.ttt || tttState;
                 rpsState = data.rps || rpsState;
+                if (data.polls) {
+                    Object.values(data.polls).forEach(poll => {
+                        if (!pollsState[poll.id]) {
+                            pollsState[poll.id] = poll;
+                            appendPollToUI(poll);
+                            updatePollUI(poll.id);
+                        }
+                    });
+                }
                 updateParticipantsUI();
                 renderTicTacToe(tttState);
                 renderRPS(rpsState);
@@ -587,6 +622,19 @@
             }
         }
 
+        // Cleanly reset any active PeerJS instance
+        function cleanupPeer() {
+            if (peer) {
+                try { peer.destroy(); } catch (e) {}
+                peer = null;
+            }
+            if (localChannel) {
+                try { localChannel.close(); } catch (e) {}
+                localChannel = null;
+            }
+            connections = [];
+        }
+
         // Wire up a PeerJS DataConnection
         function setupConnection(conn) {
             connections.push(conn);
@@ -651,6 +699,7 @@
             nickname = getValidNickname();
             const newRoomId = generateRoomId();
             const peerRoomKey = `viberoom-${newRoomId}`;
+            cleanupPeer();
 
             if (useLocalFallback) {
                 startLocalChannelRoom(newRoomId, true);
@@ -659,11 +708,30 @@
 
             createRoomBtn.disabled = true;
             createRoomBtn.textContent = 'Starting P2P Room...';
+            peerInitFailed = false;
+
+            const startTimeout = setTimeout(() => {
+                if (!currentRoomId && !peerInitFailed) {
+                    peerInitFailed = true;
+                    cleanupPeer();
+                    useLocalFallback = true;
+                    createRoomBtn.disabled = false;
+                    createRoomBtn.innerHTML = `<span>🚀</span><span>Start New Chat Room</span>`;
+                    startLocalChannelRoom(newRoomId, true);
+                }
+            }, 6000);
 
             try {
-                peer = new Peer(peerRoomKey);
+                peer = new Peer(peerRoomKey, {
+                    config: {
+                        iceServers: [
+                            { urls: 'stun:stun.l.google.com:19302' },
+                            { urls: 'stun:stun1.l.google.com:19302' }
+                        ]
+                    }
+                });
             } catch (e) {
-                // Fallback automatically if WebSocket constructor throws SecurityError
+                clearTimeout(startTimeout);
                 useLocalFallback = true;
                 createRoomBtn.disabled = false;
                 createRoomBtn.innerHTML = `<span>🚀</span><span>Start New Chat Room</span>`;
@@ -672,12 +740,14 @@
             }
 
             peer.on('open', (id) => {
+                clearTimeout(startTimeout);
                 isHost = true;
                 myPeerId = id;
                 currentRoomId = newRoomId;
                 participants = { [myPeerId]: nickname };
                 tttState = { board: Array(9).fill(''), turn: 'X', winner: '' };
                 rpsState = { moves: {} };
+                pollsState = {};
 
                 enterRoom(newRoomId);
                 appendMessageToUI({
@@ -695,11 +765,18 @@
             });
 
             peer.on('error', (err) => {
+                clearTimeout(startTimeout);
                 console.warn('Peer fallback triggered:', err);
-                useLocalFallback = true;
-                createRoomBtn.disabled = false;
-                createRoomBtn.innerHTML = `<span>🚀</span><span>Start New Chat Room</span>`;
-                startLocalChannelRoom(newRoomId, true);
+                if (!currentRoomId) {
+                    peerInitFailed = true;
+                    cleanupPeer();
+                    useLocalFallback = true;
+                    createRoomBtn.disabled = false;
+                    createRoomBtn.innerHTML = `<span>🚀</span><span>Start New Chat Room</span>`;
+                    startLocalChannelRoom(newRoomId, true);
+                } else {
+                    showToast('Connection hiccup: ' + (err.type || 'network'), '⚠️');
+                }
             });
         });
 
@@ -711,6 +788,7 @@
                 return;
             }
             nickname = getValidNickname();
+            cleanupPeer();
 
             if (useLocalFallback) {
                 startLocalChannelRoom(code, false);
@@ -721,7 +799,14 @@
             joinRoomBtn.textContent = 'Joining...';
 
             try {
-                peer = new Peer();
+                peer = new Peer({
+                    config: {
+                        iceServers: [
+                            { urls: 'stun:stun.l.google.com:19302' },
+                            { urls: 'stun:stun1.l.google.com:19302' }
+                        ]
+                    }
+                });
             } catch (e) {
                 useLocalFallback = true;
                 joinRoomBtn.disabled = false;
@@ -740,14 +825,15 @@
                         showToast('Room not found or host offline! Check the code.', '🔍');
                         joinRoomBtn.disabled = false;
                         joinRoomBtn.textContent = 'Join';
-                        peer.destroy();
+                        cleanupPeer();
                     }
-                }, 7000);
+                }, 8000);
 
                 conn.on('open', () => {
                     clearTimeout(timeout);
                     currentRoomId = code;
                     participants = { [myPeerId]: nickname };
+                    pollsState = {};
                     setupConnection(conn);
                     enterRoom(code);
 
@@ -763,11 +849,19 @@
                     showToast('Failed to connect to room.', '❌');
                     joinRoomBtn.disabled = false;
                     joinRoomBtn.textContent = 'Join';
+                    cleanupPeer();
                 });
             });
 
             peer.on('error', (err) => {
-                console.warn('Peer join fallback triggered:', err);
+                console.warn('Peer join error:', err);
+                if (err.type === 'peer-unavailable') {
+                    showToast('Room not found! Ask your friend to keep their tab open.', '🔍');
+                    joinRoomBtn.disabled = false;
+                    joinRoomBtn.textContent = 'Join';
+                    cleanupPeer();
+                    return;
+                }
                 useLocalFallback = true;
                 joinRoomBtn.disabled = false;
                 joinRoomBtn.textContent = 'Join';
@@ -1048,16 +1142,10 @@
 
         // Leave Room
         document.getElementById('leave-room-btn').addEventListener('click', () => {
-            if (peer) {
-                peer.destroy();
-                peer = null;
-            }
-            if (localChannel) {
-                localChannel.close();
-                localChannel = null;
-            }
-            connections = [];
+            cleanupPeer();
             currentRoomId = null;
+            pollsState = {};
+            document.body.style.height = '';
             roomView.classList.add('hidden');
             lobbyView.classList.remove('hidden');
             chatMessages.innerHTML = '';
@@ -1124,6 +1212,7 @@
         }
 
         function renderTicTacToe(ttt) {
+            const myMark = isHost ? 'X' : 'O';
             tttBoardEl.innerHTML = '';
             ttt.board.forEach((cell, idx) => {
                 const btn = document.createElement('button');
@@ -1139,15 +1228,24 @@
             if (ttt.winner === 'DRAW') {
                 tttStatusEl.textContent = "🤝 It's a Draw!";
             } else if (ttt.winner) {
-                tttStatusEl.textContent = `🏆 Player ${ttt.winner} Wins!`;
+                tttStatusEl.textContent = ttt.winner === myMark ? `🏆 You (${ttt.winner}) Win!` : `🏆 Friend (${ttt.winner}) Wins!`;
             } else {
-                tttStatusEl.textContent = `Player ${ttt.turn}'s Turn`;
+                tttStatusEl.textContent = ttt.turn === myMark
+                    ? `Your Turn (${myMark})`
+                    : `Friend's Turn (${ttt.turn})...`;
             }
         }
 
         function handleTttMove(index) {
             if (!currentRoomId) return;
             if (tttState.board[index] || tttState.winner) return;
+
+            const myMark = isHost ? 'X' : 'O';
+            const hasFriend = Object.keys(participants).length > 1;
+            if (hasFriend && tttState.turn !== myMark) {
+                showToast(`Wait for your friend (${tttState.turn}) to play!`, '⏳');
+                return;
+            }
 
             const newBoard = [...tttState.board];
             newBoard[index] = tttState.turn;
