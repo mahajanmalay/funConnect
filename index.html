@@ -126,7 +126,7 @@
                     <div class="flex items-center gap-1.5 sm:gap-2">
                         <h2 class="font-bold text-sm sm:text-base truncate">Room <span id="display-room-id" class="text-indigo-400 font-mono"></span></h2>
                         <span id="online-badge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-medium bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
-                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> Live
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> <span id="online-badge-text">Online</span>
                         </span>
                     </div>
                     <p id="participants-list" class="text-[11px] sm:text-xs text-slate-400 truncate">Waiting for friend to join...</p>
@@ -314,6 +314,25 @@
         let typingTimeout = null;
         let lastTypingSent = 0;
         let peerInitFailed = false;
+
+        // WebRTC STUN + TURN config so friends on mobile data & strict Wi-Fi routers can connect
+        const rtcConfig = {
+            iceServers: [
+                { urls: 'stun:stun.l.google.com:19302' },
+                { urls: 'stun:stun1.l.google.com:19302' },
+                { urls: 'stun:stun.relay.metered.ca:80' },
+                {
+                    urls: 'turn:global.relay.metered.ca:80',
+                    username: 'e8dd65b92f62d3e365b807c9',
+                    credential: 'uWdWNmkhvyqTEAcO'
+                },
+                {
+                    urls: 'turn:global.relay.metered.ca:443?transport=tcp',
+                    username: 'e8dd65b92f62d3e365b807c9',
+                    credential: 'uWdWNmkhvyqTEAcO'
+                }
+            ]
+        };
 
         // DOM Elements
         const lobbyView = document.getElementById('lobby-view');
@@ -710,25 +729,31 @@
             createRoomBtn.textContent = 'Starting P2P Room...';
             peerInitFailed = false;
 
+            const isHosted = window.location.protocol.startsWith('http') && !window.location.href.includes('usercontent');
+
             const startTimeout = setTimeout(() => {
                 if (!currentRoomId && !peerInitFailed) {
-                    peerInitFailed = true;
-                    cleanupPeer();
-                    useLocalFallback = true;
-                    createRoomBtn.disabled = false;
-                    createRoomBtn.innerHTML = `<span>🚀</span><span>Start New Chat Room</span>`;
-                    startLocalChannelRoom(newRoomId, true);
+                    if (isHosted) {
+                        // On a real hosted site, never silently drop to local-only mode
+                        createRoomBtn.disabled = false;
+                        createRoomBtn.innerHTML = `<span>🚀</span><span>Start New Chat Room</span>`;
+                        showToast('Signaling server slow — tap Start again!', '⏳');
+                        cleanupPeer();
+                    } else {
+                        peerInitFailed = true;
+                        cleanupPeer();
+                        useLocalFallback = true;
+                        createRoomBtn.disabled = false;
+                        createRoomBtn.innerHTML = `<span>🚀</span><span>Start New Chat Room</span>`;
+                        startLocalChannelRoom(newRoomId, true);
+                    }
                 }
-            }, 6000);
+            }, 10000);
 
             try {
                 peer = new Peer(peerRoomKey, {
-                    config: {
-                        iceServers: [
-                            { urls: 'stun:stun.l.google.com:19302' },
-                            { urls: 'stun:stun1.l.google.com:19302' }
-                        ]
-                    }
+                    debug: 1,
+                    config: rtcConfig
                 });
             } catch (e) {
                 clearTimeout(startTimeout);
@@ -752,7 +777,7 @@
                 enterRoom(newRoomId);
                 appendMessageToUI({
                     type: 'system',
-                    text: `${nickname} started the room! Share the code or link to invite a friend.`,
+                    text: `${nickname} started the room! Keep this tab open while your friend joins.`,
                     timestamp: Date.now()
                 });
 
@@ -764,18 +789,32 @@
                 setupConnection(conn);
             });
 
+            // Auto-reconnect to signaling server if mobile browser paused when switching apps to share link
+            peer.on('disconnected', () => {
+                if (peer && !peer.destroyed) {
+                    try { peer.reconnect(); } catch (e) {}
+                }
+            });
+
             peer.on('error', (err) => {
                 clearTimeout(startTimeout);
-                console.warn('Peer fallback triggered:', err);
+                console.warn('Peer error:', err);
                 if (!currentRoomId) {
-                    peerInitFailed = true;
-                    cleanupPeer();
-                    useLocalFallback = true;
-                    createRoomBtn.disabled = false;
-                    createRoomBtn.innerHTML = `<span>🚀</span><span>Start New Chat Room</span>`;
-                    startLocalChannelRoom(newRoomId, true);
-                } else {
-                    showToast('Connection hiccup: ' + (err.type || 'network'), '⚠️');
+                    if (isHosted) {
+                        createRoomBtn.disabled = false;
+                        createRoomBtn.innerHTML = `<span>🚀</span><span>Start New Chat Room</span>`;
+                        showToast('Could not reach P2P server. Check internet & retry.', '⚠️');
+                        cleanupPeer();
+                    } else {
+                        peerInitFailed = true;
+                        cleanupPeer();
+                        useLocalFallback = true;
+                        createRoomBtn.disabled = false;
+                        createRoomBtn.innerHTML = `<span>🚀</span><span>Start New Chat Room</span>`;
+                        startLocalChannelRoom(newRoomId, true);
+                    }
+                } else if (err.type !== 'peer-unavailable') {
+                    showToast('Network hiccup — reconnecting...', '⚠️');
                 }
             });
         });
@@ -797,15 +836,12 @@
 
             joinRoomBtn.disabled = true;
             joinRoomBtn.textContent = 'Joining...';
+            const isHosted = window.location.protocol.startsWith('http') && !window.location.href.includes('usercontent');
 
             try {
                 peer = new Peer({
-                    config: {
-                        iceServers: [
-                            { urls: 'stun:stun.l.google.com:19302' },
-                            { urls: 'stun:stun1.l.google.com:19302' }
-                        ]
-                    }
+                    debug: 1,
+                    config: rtcConfig
                 });
             } catch (e) {
                 useLocalFallback = true;
@@ -822,12 +858,12 @@
 
                 const timeout = setTimeout(() => {
                     if (!conn.open) {
-                        showToast('Room not found or host offline! Check the code.', '🔍');
+                        showToast('Host unreachable! Make sure friend keeps their room tab open.', '🔍');
                         joinRoomBtn.disabled = false;
                         joinRoomBtn.textContent = 'Join';
                         cleanupPeer();
                     }
-                }, 8000);
+                }, 12000);
 
                 conn.on('open', () => {
                     clearTimeout(timeout);
@@ -856,7 +892,14 @@
             peer.on('error', (err) => {
                 console.warn('Peer join error:', err);
                 if (err.type === 'peer-unavailable') {
-                    showToast('Room not found! Ask your friend to keep their tab open.', '🔍');
+                    showToast('Host offline or room closed! Ask friend to keep tab open.', '🔍');
+                    joinRoomBtn.disabled = false;
+                    joinRoomBtn.textContent = 'Join';
+                    cleanupPeer();
+                    return;
+                }
+                if (isHosted) {
+                    showToast('Connection error: ' + (err.type || 'network'), '⚠️');
                     joinRoomBtn.disabled = false;
                     joinRoomBtn.textContent = 'Join';
                     cleanupPeer();
@@ -878,6 +921,11 @@
                 }
             } catch (e) {
                 currentShareRef = roomId;
+            }
+
+            const badgeText = document.getElementById('online-badge-text');
+            if (badgeText) {
+                badgeText.textContent = useLocalFallback ? 'Local Preview' : 'Online P2P';
             }
 
             displayRoomId.textContent = `#${roomId}`;
