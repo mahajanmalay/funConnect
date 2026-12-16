@@ -176,8 +176,13 @@
                     <span class="hidden sm:inline">Copy Room Code</span>
                     <span class="sm:hidden">Copy</span>
                 </button>
-                <!-- Toggle Mini-Games Drawer (Coral-Pink Accent Pill like Donate button) -->
-                <button id="toggle-games-btn" class="h-9 bg-[#FA7268] hover:bg-[#F55D52] text-white px-3.5 sm:px-4 rounded-full text-xs font-bold flex items-center gap-1.5 shadow-md shadow-[#FA7268]/30 transition active:scale-95">
+                <!-- Toggle Cozy Activities Drawer (Mint Green Pill) -->
+                <button id="toggle-activities-btn" class="h-9 bg-[#8CE8A8] hover:bg-[#76DF96] text-[#175931] px-3 sm:px-3.5 rounded-full text-xs font-extrabold flex items-center gap-1 shadow-sm transition active:scale-95">
+                    <span>✨</span>
+                    <span>Vibes</span>
+                </button>
+                <!-- Toggle Mini-Games Drawer (Coral-Pink Accent Pill) -->
+                <button id="toggle-games-btn" class="h-9 bg-[#FA7268] hover:bg-[#F55D52] text-white px-3 sm:px-3.5 rounded-full text-xs font-bold flex items-center gap-1 shadow-md shadow-[#FA7268]/30 transition active:scale-95">
                     <span>🎮</span>
                     <span>Games</span>
                 </button>
@@ -188,183 +193,329 @@
             </div>
         </header>
 
+        <!-- COLLAPSIBLE COZY ACTIVITIES DRAWER (Activities 1, 4, 5, 7, 8, 9, 10) -->
+        <div id="activities-panel" class="hidden bg-[#F4EEFF] border-b border-[#DFD2FA] p-3 sm:p-3.5 shrink-0 max-h-[46dvh] overflow-y-auto transition-all">
+            <div class="flex items-center justify-between mb-2.5 gap-2">
+                <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+                    <button id="act-tab-story" class="act-tab px-3 py-1.5 rounded-full text-xs font-bold bg-[#8F67E8] text-white whitespace-nowrap shadow-xs transition">
+                        📖 Story
+                    </button>
+                    <button id="act-tab-tier" class="act-tab px-3 py-1.5 rounded-full text-xs font-bold bg-white text-[#5B4F7A] border border-[#DFD2FA] whitespace-nowrap transition">
+                        🏆 Blind Rank
+                    </button>
+                    <button id="act-tab-timer" class="act-tab px-3 py-1.5 rounded-full text-xs font-bold bg-white text-[#5B4F7A] border border-[#DFD2FA] whitespace-nowrap transition">
+                        ⏱️ Chill Timer
+                    </button>
+                    <button id="act-tab-corpse" class="act-tab px-3 py-1.5 rounded-full text-xs font-bold bg-white text-[#5B4F7A] border border-[#DFD2FA] whitespace-nowrap transition">
+                        🎨 Half-Draw
+                    </button>
+                    <button id="act-tab-bucket" class="act-tab px-3 py-1.5 rounded-full text-xs font-bold bg-white text-[#5B4F7A] border border-[#DFD2FA] whitespace-nowrap transition">
+                        🗺️ Bucket List
+                    </button>
+                    <button id="act-tab-lie" class="act-tab px-3 py-1.5 rounded-full text-xs font-bold bg-white text-[#5B4F7A] border border-[#DFD2FA] whitespace-nowrap transition">
+                        🕵️ 2 Truths 1 Lie
+                    </button>
+                    <button id="act-tab-breathe" class="act-tab px-3 py-1.5 rounded-full text-xs font-bold bg-white text-[#5B4F7A] border border-[#DFD2FA] whitespace-nowrap transition">
+                        🌿 Breathe
+                    </button>
+                </div>
+                <button id="close-activities-btn" class="text-xs font-bold text-[#7D55DB] hover:text-[#2D264B] bg-white px-2.5 py-1 rounded-full border border-[#DFD2FA] shrink-0">Hide ▲</button>
+            </div>
+
+            <!-- 1. PASS-THE-STORY (COLLABORATIVE CHAOS STORY) -->
+            <div id="act-story" class="bg-white rounded-2xl p-3 border border-[#DFD2FA] shadow-xs max-w-xl mx-auto">
+                <div class="flex items-center justify-between mb-1.5">
+                    <span class="text-[11px] font-extrabold text-[#7D55DB]">📖 Pass-the-Story • Take turns adding lines!</span>
+                    <button type="button" id="story-reset-btn" class="text-[11px] font-bold text-[#FA7268] hover:underline">New Prompt</button>
+                </div>
+                <div id="story-feed" class="bg-[#F8F5FF] rounded-xl p-2.5 text-xs text-[#2D264B] leading-relaxed max-h-24 overflow-y-auto mb-2 border border-[#EDE5FF]">
+                    <span class="italic text-[#7E7499]">"It was 2:14 AM when the vending machine whispered my name..."</span>
+                </div>
+                <div class="flex gap-1.5">
+                    <input type="text" id="story-line-input" maxlength="140" placeholder="Add the next plot twist..."
+                        class="flex-1 min-w-0 bg-[#F8F5FF] border border-[#DFD2FA] focus:border-[#9A77E8] rounded-full px-3.5 py-2 text-base sm:text-xs text-[#2D264B] outline-none">
+                    <button type="button" id="story-add-btn" class="bg-[#8F67E8] hover:opacity-95 text-white text-xs font-bold px-4 py-2 rounded-full shrink-0 transition active:scale-95">
+                        Pass ➔
+                    </button>
+                </div>
+            </div>
+
+            <!-- 4. 2-PERSON BLIND TIER LIST RANKING -->
+            <div id="act-tier" class="hidden bg-white rounded-2xl p-3 border border-[#DFD2FA] shadow-xs max-w-xl mx-auto">
+                <div class="flex items-center justify-between gap-2 mb-2">
+                    <div class="flex items-center gap-1.5 min-w-0">
+                        <span class="text-[11px] font-extrabold text-[#7D55DB] shrink-0">🏆 Blind Rank:</span>
+                        <select id="tier-category-select" class="bg-[#F8F5FF] border border-[#DFD2FA] rounded-full px-2.5 py-1 text-xs font-bold text-[#2D264B] outline-none">
+                            <option value="snacks">Street Foods 🍜</option>
+                            <option value="powers">Superpowers ⚡</option>
+                            <option value="dates">Hangout Ideas 🎡</option>
+                            <option value="movies">Movie Genres 🎬</option>
+                        </select>
+                    </div>
+                    <button type="button" id="tier-new-btn" class="bg-[#FA7268] text-white text-[11px] font-bold px-3 py-1 rounded-full shrink-0 transition active:scale-95">New Round</button>
+                </div>
+                <div id="tier-current-card" class="bg-[#DCF9E6] border border-[#B2F0C8] rounded-xl px-3 py-2 text-center mb-2">
+                    <span class="text-[10px] uppercase tracking-wider font-bold text-[#1B663A] block">Place this item blindly (#1 Best → #5 Worst):</span>
+                    <span id="tier-current-item" class="text-sm font-extrabold text-[#2D264B]">Tap "New Round" to draw!</span>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+                    <div class="bg-[#F8F5FF] rounded-xl p-2 border border-[#EDE5FF]">
+                        <div class="text-[10px] font-extrabold text-[#7D55DB] mb-1">Your Ranking</div>
+                        <div id="tier-my-slots" class="space-y-1"></div>
+                    </div>
+                    <div class="bg-[#F8F5FF] rounded-xl p-2 border border-[#EDE5FF]">
+                        <div class="text-[10px] font-extrabold text-[#FA7268] mb-1">Friend's Ranking</div>
+                        <div id="tier-friend-slots" class="space-y-1"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 5. SYNCED POMODORO / STUDY & CHILL TIMER -->
+            <div id="act-timer" class="hidden bg-white rounded-2xl p-3 border border-[#DFD2FA] shadow-xs max-w-md mx-auto text-center">
+                <div class="flex items-center justify-center gap-2 mb-1.5">
+                    <button type="button" data-mins="25" data-label="Focus Session 📚" class="pomo-preset bg-[#F3ECFF] hover:bg-[#E5D7FF] text-[#7D55DB] text-[11px] font-bold px-3 py-1 rounded-full">25m Focus</button>
+                    <button type="button" data-mins="10" data-label="Quick Sprint ⚡" class="pomo-preset bg-[#F3ECFF] hover:bg-[#E5D7FF] text-[#7D55DB] text-[11px] font-bold px-3 py-1 rounded-full">10m Sprint</button>
+                    <button type="button" data-mins="5" data-label="Cozy Break ☕" class="pomo-preset bg-[#DCF9E6] hover:bg-[#C6F4D6] text-[#175931] text-[11px] font-bold px-3 py-1 rounded-full">5m Break</button>
+                </div>
+                <div id="pomo-mode-label" class="text-[11px] font-bold text-[#7E7499]">Focus Session 📚</div>
+                <div id="pomo-clock" class="text-3xl font-extrabold font-mono text-[#2D264B] my-1 tracking-wider">25:00</div>
+                <div class="flex items-center justify-center gap-2 mt-1.5">
+                    <button type="button" id="pomo-start-btn" class="bg-[#8CE8A8] hover:bg-[#76DF96] text-[#175931] text-xs font-extrabold px-4 py-1.5 rounded-full transition active:scale-95">▶ Start Together</button>
+                    <button type="button" id="pomo-pause-btn" class="bg-[#F3ECFF] hover:bg-[#E5D7FF] text-[#5B4F7A] text-xs font-bold px-3.5 py-1.5 rounded-full transition">⏸ Pause</button>
+                    <button type="button" id="pomo-reset-btn" class="bg-[#FFF1F0] hover:bg-[#FFE2E0] text-[#D94E45] text-xs font-bold px-3.5 py-1.5 rounded-full transition">↺ Reset</button>
+                </div>
+            </div>
+
+            <!-- 7. PASS-THE-DOODLE (EXQUISITE CORPSE MYSTERY CREATURE) -->
+            <div id="act-corpse" class="hidden bg-white rounded-2xl p-3 border border-[#DFD2FA] shadow-xs max-w-md mx-auto text-center">
+                <div class="flex items-center justify-between mb-1.5">
+                    <span id="corpse-status" class="text-[11px] font-extrabold text-[#7D55DB]">🎨 Step 1: Draw the HEAD, then pass!</span>
+                    <div class="flex items-center gap-1.5">
+                        <button type="button" id="corpse-pass-btn" class="bg-[#8CE8A8] text-[#175931] text-[11px] font-extrabold px-3 py-1 rounded-full transition active:scale-95">Pass Bottom Half ➔</button>
+                        <button type="button" id="corpse-reset-btn" class="bg-[#F3ECFF] text-[#7D55DB] text-[11px] font-bold px-2.5 py-1 rounded-full">↺</button>
+                    </div>
+                </div>
+                <div class="relative w-full h-36 bg-[#F8F5FF] rounded-xl border border-[#DFD2FA] overflow-hidden touch-none">
+                    <canvas id="corpse-canvas" class="w-full h-full cursor-crosshair block"></canvas>
+                    <div id="corpse-blindfold" class="hidden absolute top-0 left-0 right-0 h-[46%] bg-gradient-to-b from-[#9A77E8] to-[#8F67E8] text-white flex items-center justify-center text-xs font-bold pointer-events-none shadow-md">
+                        🙈 Top Half Hidden! Connect the 2 neck lines below!
+                    </div>
+                </div>
+            </div>
+
+            <!-- 8. SHARED BUCKET LIST & WEEKEND PLANNER -->
+            <div id="act-bucket" class="hidden bg-white rounded-2xl p-3 border border-[#DFD2FA] shadow-xs max-w-xl mx-auto">
+                <div class="flex items-center justify-between mb-1.5">
+                    <span class="text-[11px] font-extrabold text-[#7D55DB]">🗺️ Shared Bucket List & Hangout Plans</span>
+                    <span id="bucket-count" class="text-[10px] font-bold text-[#7E7499]">0 ideas</span>
+                </div>
+                <div id="bucket-list-items" class="space-y-1.5 max-h-24 overflow-y-auto mb-2 pr-1">
+                    <p class="text-[11px] text-[#8E84A8] text-center py-2">Add a movie, food spot, or weekend plan below!</p>
+                </div>
+                <div class="flex gap-1.5">
+                    <input type="text" id="bucket-input" maxlength="80" placeholder="e.g. Late night momos & drive..."
+                        class="flex-1 min-w-0 bg-[#F8F5FF] border border-[#DFD2FA] focus:border-[#9A77E8] rounded-full px-3.5 py-2 text-base sm:text-xs text-[#2D264B] outline-none">
+                    <button type="button" id="bucket-add-btn" class="bg-[#FA7268] hover:bg-[#F55D52] text-white text-xs font-bold px-4 py-2 rounded-full shrink-0 transition active:scale-95">
+                        + Add
+                    </button>
+                </div>
+            </div>
+
+            <!-- 9. TWO TRUTHS & A LIE -->
+            <div id="act-lie" class="hidden bg-white rounded-2xl p-3 border border-[#DFD2FA] shadow-xs max-w-xl mx-auto">
+                <div id="lie-creator-box" class="space-y-1.5">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[11px] font-extrabold text-[#7D55DB]">🕵️ Post 2 Truths & 1 Lie (Tap the Lie!)</span>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-1.5">
+                        <div class="flex items-center gap-1 bg-[#F8F5FF] border border-[#DFD2FA] rounded-full px-2.5 py-1.5">
+                            <input type="radio" name="lie-pick" value="0" checked class="accent-[#FA7268]">
+                            <input type="text" id="lie-stmt-0" maxlength="60" placeholder="Statement 1" class="w-full bg-transparent text-base sm:text-xs outline-none">
+                        </div>
+                        <div class="flex items-center gap-1 bg-[#F8F5FF] border border-[#DFD2FA] rounded-full px-2.5 py-1.5">
+                            <input type="radio" name="lie-pick" value="1" class="accent-[#FA7268]">
+                            <input type="text" id="lie-stmt-1" maxlength="60" placeholder="Statement 2" class="w-full bg-transparent text-base sm:text-xs outline-none">
+                        </div>
+                        <div class="flex items-center gap-1 bg-[#F8F5FF] border border-[#DFD2FA] rounded-full px-2.5 py-1.5">
+                            <input type="radio" name="lie-pick" value="2" class="accent-[#FA7268]">
+                            <input type="text" id="lie-stmt-2" maxlength="60" placeholder="Statement 3" class="w-full bg-transparent text-base sm:text-xs outline-none">
+                        </div>
+                    </div>
+                    <div class="flex items-center justify-between pt-0.5">
+                        <span class="text-[10px] text-[#7E7499]">Select the radio dot next to your <strong>LIE</strong></span>
+                        <button type="button" id="lie-post-btn" class="bg-[#8F67E8] text-white text-xs font-bold px-4 py-1.5 rounded-full transition active:scale-95">Post to Chat 🕵️</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 10. SYNCED 60-SECOND BREATHING RESET -->
+            <div id="act-breathe" class="hidden bg-white rounded-2xl p-3 border border-[#DFD2FA] shadow-xs max-w-md mx-auto text-center">
+                <div class="flex items-center justify-center gap-4">
+                    <div id="breathe-orb" class="w-16 h-16 rounded-full bg-gradient-to-tr from-[#8CE8A8] to-[#9A77E8] flex items-center justify-center text-white text-xs font-extrabold shadow-md transition-transform duration-[4000ms] ease-in-out scale-90">
+                        🌿
+                    </div>
+                    <div class="text-left">
+                        <div id="breathe-phase" class="text-sm font-extrabold text-[#2D264B]">60s Calm Reset</div>
+                        <div id="breathe-sub" class="text-[11px] text-[#7E7499] mb-2">Sync a relaxing 4-4-4 breathing break together.</div>
+                        <button type="button" id="breathe-start-btn" class="bg-[#8CE8A8] hover:bg-[#76DF96] text-[#175931] text-xs font-extrabold px-4 py-1.5 rounded-full transition active:scale-95">
+                            ✨ Start Together
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
         <!-- COLLAPSIBLE MINI-GAMES ARENA (Original Game UI Preserved) -->
-        <div id="games-panel" class="hidden bg-slate-800/95 border-b border-slate-700 p-3 sm:p-4 shrink-0 max-h-[62dvh] overflow-y-auto transition-all">
+        <div id="games-panel" class="hidden bg-slate-800/95 border-b border-slate-700 p-3 sm:p-4 shrink-0 max-h-[48dvh] overflow-y-auto transition-all">
             <div class="flex items-center justify-between mb-3 gap-2">
-                <div class="flex gap-1.5 sm:gap-2 overflow-x-auto pb-1">
-                    <button id="tab-ludo" class="game-tab active px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white whitespace-nowrap transition">
+                <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
+                    <button id="tab-ludo" class="game-tab px-3 py-1.5 rounded-xl text-xs font-semibold bg-indigo-600 text-white whitespace-nowrap transition">
                         🎲 Ludo 1v1
                     </button>
-                    <button id="tab-snakes" class="game-tab px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-700 text-slate-300 hover:bg-slate-600 whitespace-nowrap transition">
+                    <button id="tab-snakes" class="game-tab px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-700 text-slate-300 hover:bg-slate-600 whitespace-nowrap transition">
                         🐍 Snakes & Ladders
                     </button>
-                    <button id="tab-c4" class="game-tab px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-700 text-slate-300 hover:bg-slate-600 whitespace-nowrap transition">
-                        🔴🟡 Connect 4
+                    <button id="tab-c4" class="game-tab px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-700 text-slate-300 hover:bg-slate-600 whitespace-nowrap transition">
+                        🔴 Connect 4
                     </button>
-                    <button id="tab-memory" class="game-tab px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-700 text-slate-300 hover:bg-slate-600 whitespace-nowrap transition">
+                    <button id="tab-memory" class="game-tab px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-700 text-slate-300 hover:bg-slate-600 whitespace-nowrap transition">
                         🧠 Memory Match
                     </button>
-                    <button id="tab-reflex" class="game-tab px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-700 text-slate-300 hover:bg-slate-600 whitespace-nowrap transition">
+                    <button id="tab-reflex" class="game-tab px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-700 text-slate-300 hover:bg-slate-600 whitespace-nowrap transition">
                         🎯 Quick-Draw
                     </button>
-                    <button id="tab-ttt" class="game-tab px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-700 text-slate-300 hover:bg-slate-600 whitespace-nowrap transition">
+                    <button id="tab-ttt" class="game-tab px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-700 text-slate-300 hover:bg-slate-600 whitespace-nowrap transition">
                         ❌⭕ Tic-Tac-Toe
                     </button>
-                    <button id="tab-rps" class="game-tab px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-700 text-slate-300 hover:bg-slate-600 whitespace-nowrap transition">
+                    <button id="tab-rps" class="game-tab px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-700 text-slate-300 hover:bg-slate-600 whitespace-nowrap transition">
                         ✊✋✌️ RPS
                     </button>
-                    <button id="tab-draw" class="game-tab px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-700 text-slate-300 hover:bg-slate-600 whitespace-nowrap transition">
+                    <button id="tab-draw" class="game-tab px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-700 text-slate-300 hover:bg-slate-600 whitespace-nowrap transition">
                         🎨 Doodle Pad
                     </button>
-                    <button id="tab-tod" class="game-tab px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-700 text-slate-300 hover:bg-slate-600 whitespace-nowrap transition">
-                        🃏 Truth/Dare & Luck
+                    <button id="tab-tod" class="game-tab px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-700 text-slate-300 hover:bg-slate-600 whitespace-nowrap transition">
+                        🎲 Truth/Dare & Luck
                     </button>
-                    <button id="tab-vibe" class="game-tab px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-700 text-slate-300 hover:bg-slate-600 whitespace-nowrap transition">
+                    <button id="tab-vibe" class="game-tab px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-700 text-slate-300 hover:bg-slate-600 whitespace-nowrap transition">
                         💀 Gen-Z Vibe Check
                     </button>
-                    <button id="tab-tap" class="game-tab px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-700 text-slate-300 hover:bg-slate-600 whitespace-nowrap transition">
+                    <button id="tab-tap" class="game-tab px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-700 text-slate-300 hover:bg-slate-600 whitespace-nowrap transition">
                         ⚡ Tap War
                     </button>
                 </div>
-                <button id="close-games-btn" class="text-xs text-slate-400 hover:text-white px-2 py-1 shrink-0">Hide ▲</button>
+                <button id="close-games-btn" class="text-xs text-slate-400 hover:text-white px-2.5 py-1.5 rounded-lg bg-slate-700/60 shrink-0 transition">Hide ▲</button>
             </div>
 
             <!-- 1v1 CLASSIC LUDO GAME -->
-            <div id="game-ludo" class="flex flex-col sm:flex-row items-center justify-center gap-4 py-1">
-                <div class="w-full max-w-[270px] sm:max-w-[290px] aspect-square bg-slate-950 rounded-2xl border-2 border-slate-700 p-1.5 shadow-xl shrink-0">
+            <div id="game-ludo" class="flex flex-col items-center justify-center py-1 max-w-md mx-auto">
+                <div class="flex items-center justify-between w-full mb-2 gap-2">
+                    <span id="ludo-role-badge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/40">You: Red 🔴</span>
+                    <span id="ludo-score-badge" class="text-[11px] font-semibold text-slate-300">Home: 🔴 0/4 • 🟡 0/4</span>
+                    <button id="ludo-reset-btn" class="text-xs text-indigo-400 hover:text-indigo-300 underline shrink-0">Reset</button>
+                </div>
+                <p id="ludo-status" class="text-xs font-semibold text-amber-300 mb-2 text-center">Your Turn — Roll the Dice!</p>
+                <div class="w-full max-w-[290px] sm:max-w-[320px] aspect-square bg-slate-950 rounded-2xl p-1.5 border border-slate-700 shadow-lg mb-2.5">
                     <canvas id="ludo-canvas" class="w-full h-full rounded-xl cursor-pointer block"></canvas>
                 </div>
-                <div class="flex flex-col items-center sm:items-start text-center sm:text-left max-w-xs w-full">
-                    <div class="flex items-center gap-2 mb-1">
-                        <span id="ludo-role-badge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/40">You: Red 🔴</span>
-                        <span id="ludo-score-badge" class="text-[11px] font-semibold text-slate-400">Home: 🔴 0/4 • 🟡 0/4</span>
-                    </div>
-                    <p id="ludo-status" class="text-sm font-bold text-amber-300 mb-2">Red's Turn — Tap Roll Dice!</p>
-                    <div class="flex items-center gap-3 mb-2">
-                        <button id="ludo-roll-btn" class="bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 disabled:opacity-40 text-white font-extrabold px-4 py-2.5 rounded-xl shadow-lg transition transform active:scale-95 flex items-center gap-2 text-xs sm:text-sm">
-                            <span id="ludo-dice-face" class="text-xl leading-none">🎲</span>
-                            <span>Roll Dice</span>
-                        </button>
-                        <button id="ludo-reset-btn" class="bg-slate-700 hover:bg-slate-600 text-slate-200 text-xs font-medium px-3 py-2.5 rounded-xl transition">
-                            🔄 Reset
-                        </button>
-                    </div>
-                    <p class="text-[11px] text-slate-400 leading-snug">
-                        Roll <strong>6</strong> to bring a token out or get a bonus roll! Land on ★ stars for safety, or capture opponent tokens!
-                    </p>
+                <div class="flex items-center justify-center gap-3">
+                    <button id="ludo-roll-btn" class="bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 disabled:opacity-40 text-white text-xs sm:text-sm font-extrabold px-5 py-2.5 rounded-xl shadow-lg flex items-center gap-2 transition active:scale-95">
+                        <span id="ludo-dice-face" class="text-lg leading-none">🎲</span>
+                        <span>Roll Dice</span>
+                    </button>
                 </div>
             </div>
 
             <!-- 1v1 SNAKES & LADDERS GAME -->
-            <div id="game-snakes" class="hidden flex flex-col sm:flex-row items-center justify-center gap-4 py-1">
-                <div class="w-full max-w-[270px] sm:max-w-[290px] aspect-square bg-slate-950 rounded-2xl border-2 border-slate-700 p-1.5 shadow-xl shrink-0">
+            <div id="game-snakes" class="hidden flex flex-col items-center justify-center py-1 max-w-md mx-auto">
+                <div class="flex items-center justify-between w-full mb-2 gap-2">
+                    <span id="snakes-role-badge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-sky-500/20 text-sky-300 border border-sky-500/40">You: P1 🔵</span>
+                    <span id="snakes-score-badge" class="text-[11px] font-semibold text-slate-300">Pos: 🔵 1 • 🟣 1</span>
+                    <button id="snakes-reset-btn" class="text-xs text-indigo-400 hover:text-indigo-300 underline shrink-0">Reset</button>
+                </div>
+                <p id="snakes-status" class="text-xs font-semibold text-emerald-300 mb-2 text-center">First to tile 100 wins!</p>
+                <div class="w-full max-w-[290px] sm:max-w-[320px] aspect-square bg-slate-950 rounded-2xl p-1.5 border border-slate-700 shadow-lg mb-2.5">
                     <canvas id="snakes-canvas" class="w-full h-full rounded-xl block"></canvas>
                 </div>
-                <div class="flex flex-col items-center sm:items-start text-center sm:text-left max-w-xs w-full">
-                    <div class="flex items-center gap-2 mb-1">
-                        <span id="snakes-role-badge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/40">You: P1 🔵</span>
-                        <span id="snakes-score-badge" class="text-[11px] font-semibold text-slate-400">Pos: 🔵 1 • 🟣 1</span>
-                    </div>
-                    <p id="snakes-status" class="text-sm font-bold text-emerald-300 mb-2">P1's Turn — Roll to Climb!</p>
-                    <div class="flex items-center gap-3 mb-2">
-                        <button id="snakes-roll-btn" class="bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 disabled:opacity-40 text-white font-extrabold px-4 py-2.5 rounded-xl shadow-lg transition transform active:scale-95 flex items-center gap-2 text-xs sm:text-sm">
-                            <span id="snakes-dice-face" class="text-xl leading-none">🎲</span>
-                            <span>Roll Dice</span>
-                        </button>
-                        <button id="snakes-reset-btn" class="bg-slate-700 hover:bg-slate-600 text-slate-200 text-xs font-medium px-3 py-2.5 rounded-xl transition">
-                            🔄 Reset
-                        </button>
-                    </div>
-                    <p class="text-[11px] text-slate-400 leading-snug">
-                        Race to tile <strong>100</strong>! Climb 🪜 golden ladders for shortcuts and watch out for 🐍 sneaky snakes!
-                    </p>
-                </div>
+                <button id="snakes-roll-btn" class="bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 disabled:opacity-40 text-white text-xs sm:text-sm font-extrabold px-5 py-2.5 rounded-xl shadow-lg flex items-center gap-2 transition active:scale-95">
+                    <span id="snakes-dice-face" class="text-lg leading-none">🎲</span>
+                    <span>Roll Dice</span>
+                </button>
             </div>
 
             <!-- 1v1 CONNECT 4 GAME -->
-            <div id="game-c4" class="hidden flex flex-col sm:flex-row items-center justify-center gap-4 py-1">
-                <div class="w-full max-w-[290px] sm:max-w-[320px] aspect-[7/6] bg-blue-950 rounded-2xl border-2 border-blue-500/40 p-1.5 shadow-xl shrink-0">
-                    <canvas id="c4-canvas" class="w-full h-full rounded-xl cursor-pointer block"></canvas>
+            <div id="game-c4" class="hidden flex flex-col items-center justify-center py-1 max-w-md mx-auto">
+                <div class="flex items-center justify-between w-full mb-2 gap-2">
+                    <span id="c4-role-badge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/40">You: Red 🔴</span>
+                    <span id="c4-status" class="text-xs font-semibold text-slate-200 truncate">Your Turn — Tap a Column!</span>
+                    <button id="c4-reset-btn" class="text-xs text-indigo-400 hover:text-indigo-300 underline shrink-0">Reset</button>
                 </div>
-                <div class="flex flex-col items-center sm:items-start text-center sm:text-left max-w-xs w-full">
-                    <div class="flex items-center gap-2 mb-1">
-                        <span id="c4-role-badge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/40">You: Red 🔴</span>
-                    </div>
-                    <p id="c4-status" class="text-sm font-bold text-amber-300 mb-2">Red's Turn — Tap a Column!</p>
-                    <button id="c4-reset-btn" class="bg-slate-700 hover:bg-slate-600 text-slate-200 text-xs font-medium px-4 py-2.5 rounded-xl transition mb-2">
-                        🔄 New Match
-                    </button>
-                    <p class="text-[11px] text-slate-400 leading-snug">
-                        Tap any of the <strong>7 columns</strong> to drop your disc. Connect <strong>4 in a row</strong> horizontally, vertically, or diagonally to win!
-                    </p>
+                <div class="w-full max-w-[310px] bg-blue-950 rounded-2xl p-1.5 border border-blue-700/60 shadow-lg">
+                    <canvas id="c4-canvas" class="w-full rounded-xl cursor-pointer block"></canvas>
                 </div>
             </div>
 
             <!-- 1v1 EMOJI MEMORY MATCH GAME -->
-            <div id="game-memory" class="hidden flex flex-col sm:flex-row items-center justify-center gap-5 py-1">
-                <div id="memory-grid" class="grid grid-cols-4 gap-2 bg-slate-950 p-2.5 rounded-2xl border border-slate-700 shadow-inner">
-                    <!-- 16 cards generated by JS -->
+            <div id="game-memory" class="hidden flex flex-col items-center justify-center py-1 max-w-md mx-auto">
+                <div class="flex items-center justify-between w-full mb-2 gap-2">
+                    <span id="memory-score-badge" class="text-[11px] font-bold text-indigo-300">Pairs: 🔵 0 • 🟣 0</span>
+                    <span id="memory-status" class="text-xs font-semibold text-slate-200 truncate">Find matching pairs!</span>
+                    <button id="memory-reset-btn" class="text-xs text-indigo-400 hover:text-indigo-300 underline shrink-0">New</button>
                 </div>
-                <div class="text-center sm:text-left max-w-xs">
-                    <div class="flex items-center justify-center sm:justify-start gap-2 mb-1">
-                        <span id="memory-score-badge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/40">Pairs: 🔵 0 • 🟣 0</span>
-                    </div>
-                    <p id="memory-status" class="text-sm font-bold text-indigo-300 mb-1">P1's Turn — Flip 2 Cards!</p>
-                    <p class="text-xs text-slate-400 mb-3">Match emoji pairs! Finding a pair gives you a bonus turn.</p>
-                    <button id="memory-reset-btn" class="bg-slate-700 hover:bg-slate-600 text-white text-xs font-medium px-4 py-2 rounded-xl transition">
-                        🔄 Shuffle New Board
-                    </button>
-                </div>
+                <div id="memory-grid" class="grid grid-cols-4 gap-2 bg-slate-900/90 p-2.5 rounded-2xl border border-slate-700"></div>
             </div>
 
             <!-- 1v1 REFLEX QUICK-DRAW DUEL -->
-            <div id="game-reflex" class="hidden flex flex-col items-center justify-center py-2 max-w-md mx-auto text-center">
-                <p id="reflex-status" class="text-xs sm:text-sm font-bold text-amber-300 mb-2">Fastest Reflex Duel! Wait for GREEN, then tap!</p>
-                <button id="reflex-pad" class="w-full h-28 rounded-2xl bg-slate-900 border-2 border-slate-700 flex flex-col items-center justify-center mb-3 transition-colors duration-100 select-none shadow-lg">
-                    <span id="reflex-pad-icon" class="text-3xl mb-1">🤠</span>
-                    <span id="reflex-pad-text" class="text-sm font-extrabold text-slate-200">Tap "Start Duel" Below</span>
-                </button>
+            <div id="game-reflex" class="hidden flex flex-col items-center justify-center py-1 max-w-md mx-auto text-center">
+                <p id="reflex-status" class="text-xs sm:text-sm font-bold text-slate-200 mb-2">Tap Start Duel, wait for GREEN, then tap fast!</p>
+                <div id="reflex-pad" class="w-full h-28 rounded-2xl bg-slate-900 border-2 border-slate-700 flex flex-col items-center justify-center mb-3 transition-colors duration-100 select-none shadow-lg cursor-pointer">
+                    <span id="reflex-pad-icon" class="text-3xl mb-1">🎯</span>
+                    <span id="reflex-pad-text" class="text-sm font-extrabold text-slate-300">Press Start Duel Below</span>
+                </div>
                 <div class="flex items-center justify-between w-full gap-2">
-                    <div class="text-xs text-slate-300 bg-slate-900/80 px-3 py-2 rounded-xl border border-slate-700 flex-1">
-                        You: <strong id="reflex-my-ms" class="text-indigo-400">—</strong> • Friend: <strong id="reflex-friend-ms" class="text-purple-400">—</strong>
-                    </div>
-                    <button id="reflex-start-btn" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow transition active:scale-95 shrink-0">
+                    <div class="text-xs text-slate-400">You: <span id="reflex-my-ms" class="font-bold text-white">—</span> • Friend: <span id="reflex-friend-ms" class="font-bold text-white">—</span></div>
+                    <button id="reflex-start-btn" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-4 py-2 rounded-xl shadow transition active:scale-95">
                         ⚡ Start Duel
                     </button>
                 </div>
             </div>
 
             <!-- TIC-TAC-TOE GAME -->
-            <div id="game-ttt" class="hidden flex flex-col sm:flex-row items-center justify-center gap-6 py-2">
-                <div class="grid grid-cols-3 gap-2 bg-slate-900 p-2.5 rounded-2xl border border-slate-700 shadow-inner" id="ttt-board">
-                    <!-- 9 cells generated by JS -->
+            <div id="game-ttt" class="hidden flex flex-col items-center">
+                <div class="flex items-center justify-between w-full max-w-xs mb-2">
+                    <span id="ttt-status" class="text-xs font-semibold text-indigo-300">Your turn (X)</span>
+                    <button id="ttt-reset-btn" class="text-xs text-slate-400 hover:text-white underline">Reset Board</button>
                 </div>
-                <div class="text-center sm:text-left max-w-xs">
-                    <p id="ttt-status" class="text-sm font-semibold text-indigo-300 mb-1">X's Turn to Play</p>
-                    <p class="text-xs text-slate-400 mb-3">Take turns tapping squares! Synced live with your friend.</p>
-                    <button id="ttt-reset-btn" class="bg-slate-700 hover:bg-slate-600 text-white text-xs font-medium px-4 py-2 rounded-lg transition">
-                        🔄 Restart Board
-                    </button>
-                </div>
+                <div id="ttt-board" class="grid grid-cols-3 gap-2 bg-slate-900/90 p-2.5 rounded-2xl border border-slate-700"></div>
             </div>
 
             <!-- ROCK PAPER SCISSORS GAME -->
-            <div id="game-rps" class="hidden flex flex-col items-center justify-center py-2">
-                <p id="rps-status" class="text-sm font-semibold text-purple-300 mb-3">Pick your move! Secret until both choose.</p>
-                <div class="flex gap-3 mb-3">
-                    <button data-move="rock" class="rps-btn bg-slate-900 hover:bg-slate-700 border border-slate-700 text-2xl sm:text-3xl p-4 rounded-2xl transition transform active:scale-95">✊</button>
-                    <button data-move="paper" class="rps-btn bg-slate-900 hover:bg-slate-700 border border-slate-700 text-2xl sm:text-3xl p-4 rounded-2xl transition transform active:scale-95">✋</button>
-                    <button data-move="scissors" class="rps-btn bg-slate-900 hover:bg-slate-700 border border-slate-700 text-2xl sm:text-3xl p-4 rounded-2xl transition transform active:scale-95">✌️</button>
+            <div id="game-rps" class="hidden flex flex-col items-center py-2">
+                <p id="rps-status" class="text-xs sm:text-sm font-medium text-slate-300 mb-3 text-center">
+                    Pick your move! Hidden until both players choose.
+                </p>
+                <div class="flex gap-3 sm:gap-4 mb-3">
+                    <button data-move="rock" class="rps-btn bg-slate-900 hover:bg-indigo-600/30 border border-slate-700 hover:border-indigo-500 w-16 h-16 sm:w-20 sm:h-20 rounded-2xl text-2xl sm:text-3xl flex flex-col items-center justify-center transition transform active:scale-95">
+                        <span>✊</span>
+                        <span class="text-[10px] text-slate-400 mt-1">Rock</span>
+                    </button>
+                    <button data-move="paper" class="rps-btn bg-slate-900 hover:bg-indigo-600/30 border border-slate-700 hover:border-indigo-500 w-16 h-16 sm:w-20 sm:h-20 rounded-2xl text-2xl sm:text-3xl flex flex-col items-center justify-center transition transform active:scale-95">
+                        <span>✋</span>
+                        <span class="text-[10px] text-slate-400 mt-1">Paper</span>
+                    </button>
+                    <button data-move="scissors" class="rps-btn bg-slate-900 hover:bg-indigo-600/30 border border-slate-700 hover:border-indigo-500 w-16 h-16 sm:w-20 sm:h-20 rounded-2xl text-2xl sm:text-3xl flex flex-col items-center justify-center transition transform active:scale-95">
+                        <span>✌️</span>
+                        <span class="text-[10px] text-slate-400 mt-1">Scissors</span>
+                    </button>
                 </div>
-                <div id="rps-result-box" class="text-xs text-slate-300 bg-slate-900/80 px-4 py-2 rounded-xl border border-slate-700/70 hidden items-center gap-3">
-                    <span id="rps-result-text"></span>
-                    <button id="rps-reset-btn" class="text-indigo-400 hover:underline font-semibold">Next Round</button>
+                <div id="rps-result-box" class="hidden flex items-center gap-3 bg-slate-900/90 px-4 py-2 rounded-xl border border-slate-700">
+                    <span id="rps-result-text" class="text-xs sm:text-sm font-bold text-emerald-400"></span>
+                    <button id="rps-reset-btn" class="text-xs bg-indigo-600 hover:bg-indigo-500 text-white px-2.5 py-1 rounded-lg">Play Again</button>
                 </div>
             </div>
 
             <!-- SHARED DOODLE PAD GAME -->
-            <div id="game-draw" class="hidden flex flex-col items-center justify-center py-1">
-                <div class="flex items-center justify-between w-full max-w-md mb-2 px-1">
+            <div id="game-draw" class="hidden flex flex-col items-center">
+                <div class="flex items-center justify-between w-full max-w-md mb-2 gap-2">
                     <div class="flex items-center gap-1.5">
                         <button data-color="#818cf8" class="draw-color w-6 h-6 rounded-full bg-indigo-400 ring-2 ring-white transition"></button>
                         <button data-color="#f472b6" class="draw-color w-6 h-6 rounded-full bg-pink-400 transition"></button>
@@ -592,23 +743,32 @@
         let participants = {}; // { peerId: nickname }
 
         // Shared Game States
-        let tttState = { board: Array(9).fill(''), turn: 'X', winner: '' };
-        let rpsState = { moves: {} };
-        let pollsState = {}; // { pollId: { id, creator, question, optA, optB, votes: { peerId: 'A'|'B' } } }
-        let ludoState = createInitialLudoState();
-        let snakesState = createInitialSnakesState();
-        let c4State = createInitialC4State();
-        let memoryState = createInitialMemoryState();
+        function createInitialLudoState() {
+            return {
+                red: [-1, -1, -1, -1],
+                yellow: [-1, -1, -1, -1],
+                turn: 'red',
+                dice: null,
+                phase: 'roll',
+                winner: ''
+            };
+        }
 
-        let typingTimeout = null;
-        let lastTypingSent = 0;
-        let peerInitFailed = false;
-        let ghostMode = false;
-        let pendingJoinConfirmCallback = null;
+        function createInitialSnakesState() {
+            return { p1: 1, p2: 1, turn: 'p1', dice: null, winner: '' };
+        }
+
+        function createInitialC4State() {
+            return {
+                grid: Array.from({ length: 6 }, () => Array(7).fill('')),
+                turn: 'R',
+                winner: ''
+            };
+        }
 
         function createInitialMemoryState() {
-            const icons = ['🍕', '🚀', '🐼', '🔥', '👑', '🍩', '🎮', '🦄'];
-            const deck = [...icons, ...icons];
+            const base = ['🍕', '🚀', '🐶', '🎸', '🍦', '👾', '🌈', '⚽'];
+            const deck = [...base, ...base];
             for (let i = deck.length - 1; i > 0; i--) {
                 const j = Math.floor(Math.random() * (i + 1));
                 [deck[i], deck[j]] = [deck[j], deck[i]];
@@ -618,42 +778,71 @@
                 revealed: Array(16).fill(false),
                 matched: Array(16).fill(false),
                 flippedIndices: [],
-                turn: 'p1', // 'p1' (Host) or 'p2' (Guest)
                 scores: { p1: 0, p2: 0 },
+                turn: 'p1',
                 busy: false
             };
         }
 
-        function createInitialLudoState() {
-            // Token progress: -1 = in yard, 0..50 = outer track steps, 51..55 = home stretch, 56 = finished home!
-            return {
-                red: [-1, -1, -1, -1],
-                yellow: [-1, -1, -1, -1],
-                turn: 'red', // 'red' (Host) or 'yellow' (Guest)
-                dice: null,
-                phase: 'roll', // 'roll' | 'move' | 'over'
-                winner: ''
-            };
-        }
+        let tttState = { board: Array(9).fill(''), turn: 'X', winner: '' };
+        let rpsState = { moves: {} };
+        let pollsState = {}; // { pollId: { id, creator, question, optA, optB, votes: { peerId: 'A'|'B' } } }
+        let ludoState = createInitialLudoState();
+        let snakesState = createInitialSnakesState();
+        let c4State = createInitialC4State();
+        let memoryState = createInitialMemoryState();
 
-        function createInitialSnakesState() {
-            return {
-                p1: 1, // Host
-                p2: 1, // Guest
-                turn: 'p1',
-                dice: null,
-                winner: ''
-            };
-        }
+        // Cozy Activities States (1, 4, 5, 7, 8, 9, 10)
+        const STORY_STARTERS = [
+            "It was 2:14 AM when the vending machine whispered my name...",
+            "We found a mysterious locked suitcase under the last seat of the night bus...",
+            "Suddenly, everyone's phone screen flashed the exact same 3-word warning...",
+            "The stray cat we fed yesterday showed up wearing a tiny golden key..."
+        ];
+        let storyState = {
+            starter: STORY_STARTERS[0],
+            lines: [] // { author, text }
+        };
+        let bucketListState = []; // { id, text, author, votes: [], done: false }
+        let blindTierState = {
+            category: 'snacks',
+            items: [],
+            mySlots: Array(5).fill(''),
+            friendSlots: Array(5).fill(''),
+            myIndex: 0
+        };
+        let pomoState = { secondsLeft: 25 * 60, running: false, label: 'Focus Session 📚' };
+        let pomoInterval = null;
+        let corpseState = { stage: 'top' }; // 'top' | 'bottom' | 'reveal'
+        let breatheInterval = null;
 
-        function createInitialC4State() {
-            // 6 rows x 7 cols: '' | 'R' | 'Y'
-            return {
-                grid: Array.from({ length: 6 }, () => Array(7).fill('')),
-                turn: 'R', // 'R' (Host) or 'Y' (Guest)
-                winner: ''
-            };
-        }
+        let typingTimeout = null;
+        let lastTypingSent = 0;
+        let peerInitFailed = false;
+        let ghostMode = false;
+        let pendingJoinConfirmCallback = null;
+
+        // DOM Elements
+        const lobbyView = document.getElementById('lobby-view');
+        const roomView = document.getElementById('room-view');
+        const nicknameInput = document.getElementById('nickname-input');
+        const createRoomBtn = document.getElementById('create-room-btn');
+        const joinCodeInput = document.getElementById('join-code-input');
+        const joinRoomBtn = document.getElementById('join-room-btn');
+        const connectionStatus = document.getElementById('connection-status');
+        const displayRoomId = document.getElementById('display-room-id');
+        const onlineBadgeText = document.getElementById('online-badge-text');
+        const participantsList = document.getElementById('participants-list');
+        const chatMessages = document.getElementById('chat-messages');
+        const chatForm = document.getElementById('chat-form');
+        const messageInput = document.getElementById('message-input');
+        const gamesPanel = document.getElementById('games-panel');
+        const activitiesPanel = document.getElementById('activities-panel');
+        const typingIndicatorEl = document.getElementById('typing-indicator');
+        const typingTextEl = document.getElementById('typing-text');
+        const pollCreatorEl = document.getElementById('poll-creator');
+        const emojiDrawerEl = document.getElementById('emoji-drawer');
+        const ghostModeBtn = document.getElementById('ghost-mode-btn');
 
         const PEER_PREFIX = 'viberoom-p2p-';
         const PEER_CONFIG = {
@@ -667,406 +856,180 @@
             }
         };
 
-        // DOM Elements
-        const lobbyView = document.getElementById('lobby-view');
-        const roomView = document.getElementById('room-view');
-        const nicknameInput = document.getElementById('nickname-input');
-        const createRoomBtn = document.getElementById('create-room-btn');
-        const joinRoomBtn = document.getElementById('join-room-btn');
-        const joinCodeInput = document.getElementById('join-code-input');
-        const connectionStatus = document.getElementById('connection-status');
-
-        const displayRoomId = document.getElementById('display-room-id');
-        const onlineBadgeText = document.getElementById('online-badge-text');
-        const participantsList = document.getElementById('participants-list');
-        const chatMessages = document.getElementById('chat-messages');
-        const chatForm = document.getElementById('chat-form');
-        const messageInput = document.getElementById('message-input');
-        const gamesPanel = document.getElementById('games-panel');
-        const typingIndicatorEl = document.getElementById('typing-indicator');
-        const typingTextEl = document.getElementById('typing-text');
-        const pollCreatorEl = document.getElementById('poll-creator');
-        const ghostModeBtn = document.getElementById('ghost-mode-btn');
-        const emojiDrawerEl = document.getElementById('emoji-drawer');
-
-        // Synthesized Sound Effects (Web Audio API - zero external files)
+        // Web Audio API Synthesized Sound Effects (Zero external sound URLs)
         let audioCtx = null;
         function getAudioCtx() {
             if (!audioCtx) {
-                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-                if (AudioContextClass) audioCtx = new AudioContextClass();
+                const Ctx = window.AudioContext || window.webkitAudioContext;
+                if (Ctx) audioCtx = new Ctx();
             }
-            if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume().catch(() => {});
+            }
             return audioCtx;
         }
 
-        function playChime(type = 'msg') {
+        function playChime(kind = 'msg') {
             try {
                 const ctx = getAudioCtx();
                 if (!ctx) return;
                 const now = ctx.currentTime;
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.connect(gain);
+                gain.connect(ctx.destination);
 
-                if (type === 'nudge') {
-                    const osc = ctx.createOscillator();
-                    const gain = ctx.createGain();
-                    osc.connect(gain);
-                    gain.connect(ctx.destination);
+                if (kind === 'msg') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(580, now);
+                    osc.frequency.exponentialRampToValueAtTime(840, now + 0.09);
+                    gain.gain.setValueAtTime(0.06, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+                    osc.start(now);
+                    osc.stop(now + 0.12);
+                } else if (kind === 'nudge' || kind === 'airhorn') {
                     osc.type = 'sawtooth';
-                    osc.frequency.setValueAtTime(520, now);
-                    osc.frequency.setValueAtTime(780, now + 0.08);
-                    osc.frequency.setValueAtTime(520, now + 0.16);
-                    gain.gain.setValueAtTime(0.08, now);
+                    osc.frequency.setValueAtTime(420, now);
+                    osc.frequency.setValueAtTime(520, now + 0.12);
+                    gain.gain.setValueAtTime(0.11, now);
                     gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
                     osc.start(now);
                     osc.stop(now + 0.35);
-                } else if (type === 'airhorn') {
-                    [440, 554, 659].forEach(freq => {
-                        const osc = ctx.createOscillator();
-                        const gain = ctx.createGain();
-                        osc.type = 'sawtooth';
-                        osc.frequency.setValueAtTime(freq, now);
-                        osc.frequency.linearRampToValueAtTime(freq * 1.03, now + 0.35);
-                        gain.gain.setValueAtTime(0.05, now);
-                        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
-                        osc.connect(gain);
-                        gain.connect(ctx.destination);
-                        osc.start(now);
-                        osc.stop(now + 0.45);
-                    });
-                } else if (type === 'bruh') {
-                    const osc = ctx.createOscillator();
-                    const gain = ctx.createGain();
-                    osc.type = 'triangle';
-                    osc.frequency.setValueAtTime(160, now);
-                    osc.frequency.exponentialRampToValueAtTime(75, now + 0.42);
-                    gain.gain.setValueAtTime(0.14, now);
-                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
-                    osc.connect(gain);
-                    gain.connect(ctx.destination);
-                    osc.start(now);
-                    osc.stop(now + 0.45);
-                } else if (type === 'rizz') {
-                    [523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
-                        const osc = ctx.createOscillator();
-                        const gain = ctx.createGain();
-                        osc.type = 'sine';
-                        osc.frequency.setValueAtTime(freq, now + idx * 0.06);
-                        gain.gain.setValueAtTime(0.06, now + idx * 0.06);
-                        gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.06 + 0.25);
-                        osc.connect(gain);
-                        gain.connect(ctx.destination);
-                        osc.start(now + idx * 0.06);
-                        osc.stop(now + idx * 0.06 + 0.25);
-                    });
-                } else if (type === 'sad') {
-                    [311.13, 293.66, 277.18, 261.63].forEach((freq, idx) => {
-                        const osc = ctx.createOscillator();
-                        const gain = ctx.createGain();
-                        osc.type = 'sawtooth';
-                        osc.frequency.setValueAtTime(freq, now + idx * 0.16);
-                        gain.gain.setValueAtTime(0.05, now + idx * 0.16);
-                        gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.16 + 0.22);
-                        osc.connect(gain);
-                        gain.connect(ctx.destination);
-                        osc.start(now + idx * 0.16);
-                        osc.stop(now + idx * 0.16 + 0.22);
-                    });
-                } else if (type === 'win') {
-                    [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((freq, idx) => {
-                        const osc = ctx.createOscillator();
-                        const gain = ctx.createGain();
-                        osc.type = 'triangle';
-                        osc.frequency.setValueAtTime(freq, now + idx * 0.08);
-                        gain.gain.setValueAtTime(0.08, now + idx * 0.08);
-                        gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.08 + 0.35);
-                        osc.connect(gain);
-                        gain.connect(ctx.destination);
-                        osc.start(now + idx * 0.08);
-                        osc.stop(now + idx * 0.08 + 0.35);
-                    });
-                } else if (type === 'dice') {
-                    // Crisp wooden dice rattle
-                    [0, 0.055, 0.11, 0.165].forEach((offset, idx) => {
-                        const osc = ctx.createOscillator();
-                        const gain = ctx.createGain();
-                        osc.type = 'triangle';
-                        osc.frequency.setValueAtTime(280 + idx * 65, now + offset);
-                        osc.frequency.exponentialRampToValueAtTime(140, now + offset + 0.045);
-                        gain.gain.setValueAtTime(0.09, now + offset);
-                        gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.05);
-                        osc.connect(gain);
-                        gain.connect(ctx.destination);
-                        osc.start(now + offset);
-                        osc.stop(now + offset + 0.05);
-                    });
-                } else if (type === 'hop') {
-                    // Bouncy cartoon pawn step
-                    const osc = ctx.createOscillator();
-                    const gain = ctx.createGain();
-                    osc.type = 'sine';
-                    osc.frequency.setValueAtTime(340, now);
-                    osc.frequency.exponentialRampToValueAtTime(620, now + 0.11);
-                    gain.gain.setValueAtTime(0.08, now);
-                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
-                    osc.connect(gain);
-                    gain.connect(ctx.destination);
-                    osc.start(now);
-                    osc.stop(now + 0.12);
-                } else if (type === 'bonk') {
-                    // Funny cartoon capture bonk + slide down
-                    const osc = ctx.createOscillator();
-                    const gain = ctx.createGain();
-                    osc.type = 'sawtooth';
-                    osc.frequency.setValueAtTime(420, now);
-                    osc.frequency.exponentialRampToValueAtTime(95, now + 0.32);
-                    gain.gain.setValueAtTime(0.11, now);
-                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.34);
-                    osc.connect(gain);
-                    gain.connect(ctx.destination);
-                    osc.start(now);
-                    osc.stop(now + 0.34);
-                } else if (type === 'star') {
-                    // Sparkly safe-star chime
-                    [880, 1174.66, 1567.98].forEach((freq, idx) => {
-                        const osc = ctx.createOscillator();
-                        const gain = ctx.createGain();
-                        osc.type = 'sine';
-                        osc.frequency.setValueAtTime(freq, now + idx * 0.05);
-                        gain.gain.setValueAtTime(0.06, now + idx * 0.05);
-                        gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.05 + 0.25);
-                        osc.connect(gain);
-                        gain.connect(ctx.destination);
-                        osc.start(now + idx * 0.05);
-                        osc.stop(now + idx * 0.05 + 0.25);
-                    });
-                } else if (type === 'ladder') {
-                    // Joyful rising arpeggio for climbing a ladder
-                    [392, 493.88, 587.33, 783.99, 987.77].forEach((freq, idx) => {
-                        const osc = ctx.createOscillator();
-                        const gain = ctx.createGain();
-                        osc.type = 'triangle';
-                        osc.frequency.setValueAtTime(freq, now + idx * 0.055);
-                        gain.gain.setValueAtTime(0.07, now + idx * 0.055);
-                        gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.055 + 0.2);
-                        osc.connect(gain);
-                        gain.connect(ctx.destination);
-                        osc.start(now + idx * 0.055);
-                        osc.stop(now + idx * 0.055 + 0.2);
-                    });
-                } else if (type === 'snake') {
-                    // Comedic descending slide whistle for snake bite
-                    const osc = ctx.createOscillator();
-                    const gain = ctx.createGain();
-                    osc.type = 'sine';
-                    osc.frequency.setValueAtTime(720, now);
-                    osc.frequency.exponentialRampToValueAtTime(130, now + 0.45);
-                    gain.gain.setValueAtTime(0.1, now);
-                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.48);
-                    osc.connect(gain);
-                    gain.connect(ctx.destination);
-                    osc.start(now);
-                    osc.stop(now + 0.48);
-                } else if (type === 'drop') {
-                    // Crisp Connect-4 disc clack
-                    const osc = ctx.createOscillator();
-                    const gain = ctx.createGain();
+                } else if (kind === 'bruh' || kind === 'bonk') {
                     osc.type = 'triangle';
                     osc.frequency.setValueAtTime(240, now);
-                    osc.frequency.exponentialRampToValueAtTime(110, now + 0.09);
-                    gain.gain.setValueAtTime(0.1, now);
+                    osc.frequency.exponentialRampToValueAtTime(75, now + 0.25);
+                    gain.gain.setValueAtTime(0.14, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+                    osc.start(now);
+                    osc.stop(now + 0.28);
+                } else if (kind === 'sad' || kind === 'snake') {
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(360, now);
+                    osc.frequency.linearRampToValueAtTime(160, now + 0.45);
+                    gain.gain.setValueAtTime(0.08, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.48);
+                    osc.start(now);
+                    osc.stop(now + 0.48);
+                } else if (kind === 'dice' || kind === 'hop' || kind === 'drop') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(320, now);
+                    osc.frequency.exponentialRampToValueAtTime(540, now + 0.08);
+                    gain.gain.setValueAtTime(0.08, now);
                     gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
-                    osc.connect(gain);
-                    gain.connect(ctx.destination);
                     osc.start(now);
                     osc.stop(now + 0.1);
                 } else {
-                    const osc = ctx.createOscillator();
-                    const gain = ctx.createGain();
-                    osc.connect(gain);
-                    gain.connect(ctx.destination);
-                    osc.type = 'sine';
-                    osc.frequency.setValueAtTime(660, now);
-                    gain.gain.setValueAtTime(0.04, now);
-                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+                    // 'win', 'star', 'rizz', 'ladder'
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(523.25, now);
+                    osc.frequency.setValueAtTime(659.25, now + 0.09);
+                    osc.frequency.setValueAtTime(783.99, now + 0.18);
+                    osc.frequency.setValueAtTime(1046.5, now + 0.27);
+                    gain.gain.setValueAtTime(0.1, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
                     osc.start(now);
-                    osc.stop(now + 0.15);
+                    osc.stop(now + 0.45);
                 }
             } catch (_) {}
         }
 
         // Toast Helper
-        let toastTimeout;
+        let toastTimer = null;
         function showToast(text, icon = '✨') {
             const toast = document.getElementById('toast');
             document.getElementById('toast-text').textContent = text;
             document.getElementById('toast-icon').textContent = icon;
-            toast.classList.remove('opacity-0', '-translate-y-2');
-            toast.classList.add('opacity-100', 'translate-y-0');
-            clearTimeout(toastTimeout);
-            toastTimeout = setTimeout(() => {
-                toast.classList.remove('opacity-100', 'translate-y-0');
-                toast.classList.add('opacity-0', '-translate-y-2');
-            }, 2800);
+            toast.classList.remove('opacity-0');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => toast.classList.add('opacity-0'), 2800);
         }
 
-        // Safe Clipboard Copy Helper
-        function copyTextToClipboard(text, successMessage) {
+        function copyTextToClipboard(text, successMsg = 'Copied!') {
             const helper = document.getElementById('clipboard-helper');
             helper.value = text;
             helper.select();
             helper.setSelectionRange(0, 99999);
             try {
                 document.execCommand('copy');
-                showToast(successMessage, '📋');
-            } catch (err) {
-                showToast('Copy failed — please copy manually', '⚠️');
+                showToast(successMsg, '📋');
+            } catch (_) {
+                showToast('Code: ' + text, '📋');
             }
         }
 
-        // Generate 6-char room code
         function generateRoomCode() {
             const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-            let result = '';
+            let code = '';
             for (let i = 0; i < 6; i++) {
-                result += chars.charAt(Math.floor(Math.random() * chars.length));
+                code += chars.charAt(Math.floor(Math.random() * chars.length));
             }
-            return result;
+            return code;
         }
 
-        // Extract room code from raw code or full URL
         function extractRoomCode(input) {
-            const trimmed = input.trim();
-            if (!trimmed) return '';
-            if (trimmed.includes('#')) {
-                const hashPart = trimmed.split('#').pop().split(/[?&]/)[0];
-                if (hashPart) return hashPart.toUpperCase();
-            }
-            if (trimmed.includes('room=')) {
-                const match = trimmed.match(/[?&]room=([a-zA-Z0-9]+)/i);
-                if (match && match[1]) return match[1].toUpperCase();
-            }
-            return trimmed.replace(/[^a-zA-Z0-9]/g, '').toUpperCase();
+            const raw = (input || '').trim();
+            if (!raw) return '';
+            const hashMatch = raw.match(/#([A-Za-z0-9_-]{4,12})/);
+            if (hashMatch) return hashMatch[1].toUpperCase();
+            const queryMatch = raw.match(/[?&]room=([A-Za-z0-9_-]{4,12})/i);
+            if (queryMatch) return queryMatch[1].toUpperCase();
+            return raw.replace(/[^A-Za-z0-9_-]/g, '').toUpperCase().slice(0, 12);
         }
 
-        // Check if running inside a restricted sandbox iframe (e.g., blob: or srcdoc preview)
         function isSandboxedPreview() {
-            try {
-                return window.location.protocol === 'blob:' ||
-                       window.location.protocol === 'about:' ||
-                       window.self !== window.top;
-            } catch (e) {
-                return true;
-            }
+            return window.location.protocol === 'blob:' || window.location.protocol === 'about:' || window.self !== window.top;
         }
 
-        // Initialize Lobby
-        function initApp() {
-            const savedName = localStorage.getItem('viberoom_nick');
-            if (savedName) nicknameInput.value = savedName;
-
-            const hashRoom = window.location.hash.replace('#', '').trim();
-            const urlParams = new URLSearchParams(window.location.search);
-            const roomFromUrl = hashRoom || urlParams.get('room');
-            if (roomFromUrl) {
-                joinCodeInput.value = extractRoomCode(roomFromUrl);
-            }
-
-            createRoomBtn.disabled = false;
-            joinRoomBtn.disabled = false;
-
-            if (isSandboxedPreview()) {
-                useLocalFallback = true;
-                connectionStatus.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-400"></span> Preview Mode (Host on GitHub Pages for online P2P)`;
-            } else {
-                connectionStatus.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400"></span> Ready — 100% Serverless P2P + Cloud Relay`;
-            }
-
-            // Re-register peer signaling if mobile browser returns from background (e.g. WhatsApp/Messages)
-            document.addEventListener('visibilitychange', () => {
-                if (document.visibilityState === 'visible' && currentRoomId) {
-                    if (peer && !peer.destroyed && peer.disconnected) {
-                        try { peer.reconnect(); } catch (_) {}
-                    }
-                    if (mqttClient && !mqttClient.connected) {
-                        try { mqttClient.reconnect(); } catch (_) {}
-                    }
-                }
-            });
-
-            // Cleanly notify friend when closing tab or navigating away
-            window.addEventListener('beforeunload', () => {
-                if (currentRoomId) {
-                    broadcast({ type: 'leave_room', peerId: myPeerId, nickname });
-                }
-            });
-        }
-
-        // Keep chat scrolled to bottom when mobile virtual keyboard opens/closes
-        if (window.visualViewport) {
-            window.visualViewport.addEventListener('resize', () => {
-                if (!roomView.classList.contains('hidden')) {
-                    chatMessages.scrollTop = chatMessages.scrollHeight;
-                }
-            });
-        }
-
-        // Enable Local Same-Device Fallback cleanly without errors
-        function activateLocalFallback(reason = 'Local Same-Browser Mode') {
+        function activateLocalFallback(label) {
             useLocalFallback = true;
-            onlineBadgeText.textContent = 'Local Preview';
-            connectionStatus.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-400"></span> ${reason}`;
+            if (onlineBadgeText) onlineBadgeText.textContent = 'Preview';
+            connectionStatus.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-400"></span> ${escapeHtml(label)}`;
         }
 
-        // Cross-Network Cloud WSS Relay (Works across 4G/5G CGNAT & strict firewalls)
+        // Cross-Network WSS Relay (MQTT over WSS port 8084 for strict mobile CGNAT/firewalls)
         function connectWssRelay(roomId, hostMode) {
-            if (useLocalFallback || typeof mqtt === 'undefined') return;
+            if (typeof mqtt === 'undefined') return;
             try {
-                if (mqttClient) {
-                    try { mqttClient.end(true); } catch (_) {}
-                    mqttClient = null;
-                }
-                const topic = `viberoom/chat/v1/${roomId}`;
+                const topic = `viberoom/live/v1/${roomId}`;
                 mqttClient = mqtt.connect('wss://broker.emqx.io:8084/mqtt', {
                     clientId: 'vr_' + myPeerId + '_' + Math.random().toString(36).slice(2, 6),
                     clean: true,
-                    reconnectPeriod: 2000,
-                    connectTimeout: 8000
+                    connectTimeout: 8000,
+                    reconnectPeriod: 3000
                 });
 
                 mqttClient.on('connect', () => {
-                    mqttClient.subscribe(topic, { qos: 0 }, (err) => {
-                        if (!err && !hostMode) {
-                            sendViaRelay({ type: 'hello', peerId: myPeerId, nickname });
+                    mqttClient.subscribe(topic, { qos: 0 }, () => {
+                        if (!hostMode) {
+                            mqttClient.publish(topic, JSON.stringify({
+                                type: 'hello',
+                                peerId: myPeerId,
+                                nickname,
+                                _senderId: myPeerId
+                            }));
                         }
                     });
                 });
 
-                mqttClient.on('message', (t, payload) => {
-                    if (t !== topic) return;
+                mqttClient.on('message', (_t, payload) => {
                     try {
                         const data = JSON.parse(payload.toString());
-                        if (!data || data._from === myPeerId) return;
+                        if (!data || data._senderId === myPeerId) return;
                         handleIncomingData(data, {
-                            peer: data._from,
+                            peer: data._senderId,
                             open: true,
-                            send: (reply) => sendViaRelay(reply)
+                            send: (reply) => {
+                                if (mqttClient && mqttClient.connected) {
+                                    mqttClient.publish(topic, JSON.stringify({ ...reply, _senderId: myPeerId }));
+                                }
+                            }
                         });
                     } catch (_) {}
                 });
-
-                mqttClient.on('error', () => {});
             } catch (_) {}
         }
 
-        function sendViaRelay(data) {
-            if (!mqttClient || !mqttClient.connected || !currentRoomId) return;
-            try {
-                const topic = `viberoom/chat/v1/${currentRoomId}`;
-                mqttClient.publish(topic, JSON.stringify({ ...data, _from: myPeerId }), { qos: 0 });
-            } catch (_) {}
-        }
-
-        // Broadcast helper (sends over WebRTC P2P + WSS Relay or BroadcastChannel)
         function broadcast(data) {
             if (useLocalFallback && localChannel) {
                 localChannel.postMessage({ ...data, _senderId: myPeerId });
@@ -1077,22 +1040,27 @@
                     try { conn.send(data); } catch (_) {}
                 }
             });
-            sendViaRelay(data);
+            if (mqttClient && mqttClient.connected && currentRoomId) {
+                try {
+                    mqttClient.publish(`viberoom/live/v1/${currentRoomId}`, JSON.stringify({ ...data, _senderId: myPeerId }));
+                } catch (_) {}
+            }
         }
 
-        // Handle incoming data messages (Host acts as relay & state authority)
+        // Handle Incoming Data from WebRTC, WSS Relay, or LocalChannel
         function handleIncomingData(data, senderConn) {
             if (!data || !data.type) return;
 
             if (data.type === 'hello') {
-                participants[data.peerId] = data.nickname;
+                const remoteId = data.peerId || senderConn.peer;
+                const remoteName = data.nickname || 'Friend';
+                participants[remoteId] = remoteName;
                 updateParticipantsUI();
 
-                // Deduplicate join announcements across dual WebRTC + WSS transports
-                if (!announcedPeers.has(data.peerId)) {
-                    announcedPeers.add(data.peerId);
-                    appendSystemMessage(`${data.nickname} joined the chat! 🎉`);
-                    playChime('msg');
+                if (!announcedPeers.has(remoteId)) {
+                    announcedPeers.add(remoteId);
+                    appendSystemMessage(`${remoteName} joined the chat! 🎉`);
+                    playChime('star');
                 }
 
                 if (isHost) {
@@ -1105,7 +1073,9 @@
                         ludo: ludoState,
                         snakes: snakesState,
                         c4: c4State,
-                        memory: memoryState
+                        memory: memoryState,
+                        story: storyState,
+                        bucket: bucketListState
                     });
                     broadcast({ type: 'participants_update', participants });
                 }
@@ -1122,6 +1092,14 @@
                 snakesState = data.snakes || snakesState;
                 c4State = data.c4 || c4State;
                 memoryState = data.memory || memoryState;
+                if (data.story) {
+                    storyState = data.story;
+                    renderStoryFeed();
+                }
+                if (data.bucket) {
+                    bucketListState = data.bucket;
+                    renderBucketList();
+                }
                 if (data.polls) {
                     Object.values(data.polls).forEach(poll => {
                         if (!pollsState[poll.id]) {
@@ -1138,6 +1116,60 @@
                 renderSnakesBoard();
                 renderC4Board();
                 renderMemoryBoard();
+            } else if (data.type === 'story_sync') {
+                storyState = data.story;
+                renderStoryFeed();
+                activitiesPanel.classList.remove('hidden');
+                switchActivityTab(actTabStory, actStory);
+                playChime('msg');
+                if (isHost) connections.forEach(c => { if (c.peer !== senderConn.peer && c.open) c.send(data); });
+            } else if (data.type === 'tier_sync') {
+                if (data.action === 'new_round') {
+                    blindTierState.category = data.category;
+                    blindTierState.items = data.items;
+                    blindTierState.mySlots = Array(5).fill('');
+                    blindTierState.friendSlots = Array(5).fill('');
+                    blindTierState.myIndex = 0;
+                    document.getElementById('tier-category-select').value = data.category;
+                    renderBlindTier();
+                    activitiesPanel.classList.remove('hidden');
+                    switchActivityTab(actTabTier, actTier);
+                } else if (data.action === 'slots') {
+                    blindTierState.friendSlots = data.slots;
+                    renderBlindTier();
+                }
+                if (isHost) connections.forEach(c => { if (c.peer !== senderConn.peer && c.open) c.send(data); });
+            } else if (data.type === 'pomo_sync') {
+                applyPomoSync(data.pomo);
+                activitiesPanel.classList.remove('hidden');
+                switchActivityTab(actTabTimer, actTimer);
+                if (isHost) connections.forEach(c => { if (c.peer !== senderConn.peer && c.open) c.send(data); });
+            } else if (data.type === 'corpse_stroke') {
+                drawCorpseRemoteStroke(data);
+                if (isHost) connections.forEach(c => { if (c.peer !== senderConn.peer && c.open) c.send(data); });
+            } else if (data.type === 'corpse_stage') {
+                corpseState.stage = data.stage;
+                applyCorpseStageUI();
+                activitiesPanel.classList.remove('hidden');
+                switchActivityTab(actTabCorpse, actCorpse);
+                playChime('star');
+                if (isHost) connections.forEach(c => { if (c.peer !== senderConn.peer && c.open) c.send(data); });
+            } else if (data.type === 'bucket_sync') {
+                bucketListState = data.bucket;
+                renderBucketList();
+                if (isHost) connections.forEach(c => { if (c.peer !== senderConn.peer && c.open) c.send(data); });
+            } else if (data.type === 'lie_card') {
+                appendLieCardToUI(data.card);
+                playChime('msg');
+                if (isHost) connections.forEach(c => { if (c.peer !== senderConn.peer && c.open) c.send(data); });
+            } else if (data.type === 'lie_guess') {
+                revealLieCardInUI(data.cardId, data.guessedIdx, data.guesserName);
+                if (isHost) connections.forEach(c => { if (c.peer !== senderConn.peer && c.open) c.send(data); });
+            } else if (data.type === 'breathe_start') {
+                startBreathingReset(false);
+                activitiesPanel.classList.remove('hidden');
+                switchActivityTab(actTabBreathe, actBreathe);
+                if (isHost) connections.forEach(c => { if (c.peer !== senderConn.peer && c.open) c.send(data); });
             } else if (data.type === 'leave_room') {
                 const leftName = participants[data.peerId] || data.nickname || 'Friend';
                 if (participants[data.peerId]) {
@@ -1673,6 +1705,7 @@
             participants = {};
             pollsState = {};
             gamesPanel.classList.add('hidden');
+            activitiesPanel.classList.add('hidden');
             pollCreatorEl.classList.add('hidden');
             roomView.classList.add('hidden');
             roomView.classList.remove('flex');
@@ -2019,11 +2052,546 @@
         toggleGamesBtn.addEventListener('click', () => {
             gamesPanel.classList.toggle('hidden');
             if (!gamesPanel.classList.contains('hidden')) {
+                activitiesPanel.classList.add('hidden');
                 if (!gameLudo.classList.contains('hidden')) renderLudoBoard();
                 if (!gameSnakes.classList.contains('hidden')) renderSnakesBoard();
                 if (!gameC4.classList.contains('hidden')) renderC4Board();
                 if (!gameDraw.classList.contains('hidden')) resizeDoodleCanvas();
             }
+        });
+        closeGamesBtn.addEventListener('click', () => gamesPanel.classList.add('hidden'));
+
+        // ==========================================
+        // COZY ACTIVITIES ARENA LOGIC (1, 4, 5, 7, 8, 9, 10)
+        // ==========================================
+        const toggleActivitiesBtn = document.getElementById('toggle-activities-btn');
+        const closeActivitiesBtn = document.getElementById('close-activities-btn');
+        const actTabStory = document.getElementById('act-tab-story');
+        const actTabTier = document.getElementById('act-tab-tier');
+        const actTabTimer = document.getElementById('act-tab-timer');
+        const actTabCorpse = document.getElementById('act-tab-corpse');
+        const actTabBucket = document.getElementById('act-tab-bucket');
+        const actTabLie = document.getElementById('act-tab-lie');
+        const actTabBreathe = document.getElementById('act-tab-breathe');
+
+        const actStory = document.getElementById('act-story');
+        const actTier = document.getElementById('act-tier');
+        const actTimer = document.getElementById('act-timer');
+        const actCorpse = document.getElementById('act-corpse');
+        const actBucket = document.getElementById('act-bucket');
+        const actLie = document.getElementById('act-lie');
+        const actBreathe = document.getElementById('act-breathe');
+
+        function switchActivityTab(activeTab, activePanel) {
+            [actTabStory, actTabTier, actTabTimer, actTabCorpse, actTabBucket, actTabLie, actTabBreathe].forEach(t => {
+                t.classList.remove('bg-[#8F67E8]', 'text-white', 'shadow-xs');
+                t.classList.add('bg-white', 'text-[#5B4F7A]', 'border', 'border-[#DFD2FA]');
+            });
+            [actStory, actTier, actTimer, actCorpse, actBucket, actLie, actBreathe].forEach(p => p.classList.add('hidden'));
+
+            activeTab.classList.remove('bg-white', 'text-[#5B4F7A]', 'border', 'border-[#DFD2FA]');
+            activeTab.classList.add('bg-[#8F67E8]', 'text-white', 'shadow-xs');
+            activePanel.classList.remove('hidden');
+
+            if (activePanel === actCorpse) resizeCorpseCanvas();
+        }
+
+        toggleActivitiesBtn.addEventListener('click', () => {
+            activitiesPanel.classList.toggle('hidden');
+            if (!activitiesPanel.classList.contains('hidden')) {
+                gamesPanel.classList.add('hidden');
+                if (!actCorpse.classList.contains('hidden')) resizeCorpseCanvas();
+            }
+        });
+        closeActivitiesBtn.addEventListener('click', () => activitiesPanel.classList.add('hidden'));
+
+        actTabStory.addEventListener('click', () => switchActivityTab(actTabStory, actStory));
+        actTabTier.addEventListener('click', () => switchActivityTab(actTabTier, actTier));
+        actTabTimer.addEventListener('click', () => switchActivityTab(actTabTimer, actTimer));
+        actTabCorpse.addEventListener('click', () => switchActivityTab(actTabCorpse, actCorpse));
+        actTabBucket.addEventListener('click', () => switchActivityTab(actTabBucket, actBucket));
+        actTabLie.addEventListener('click', () => switchActivityTab(actTabLie, actLie));
+        actTabBreathe.addEventListener('click', () => switchActivityTab(actTabBreathe, actBreathe));
+
+        // --- ACTIVITY 1: PASS-THE-STORY ---
+        const storyFeedEl = document.getElementById('story-feed');
+        const storyLineInput = document.getElementById('story-line-input');
+
+        function renderStoryFeed() {
+            let html = `<span class="italic text-[#7E7499]">"${escapeHtml(storyState.starter)}"</span>`;
+            storyState.lines.forEach(entry => {
+                html += ` <span class="font-semibold text-[#2D264B]">${escapeHtml(entry.text)}</span> <span class="text-[10px] font-bold text-[#8F67E8]">(${escapeHtml(entry.author)})</span>`;
+            });
+            storyFeedEl.innerHTML = html;
+            storyFeedEl.scrollTop = storyFeedEl.scrollHeight;
+        }
+
+        document.getElementById('story-add-btn').addEventListener('click', () => {
+            if (!currentRoomId) return;
+            const text = storyLineInput.value.trim();
+            if (!text) return;
+            storyState.lines.push({ author: nickname, text });
+            storyLineInput.value = '';
+            renderStoryFeed();
+            broadcast({ type: 'story_sync', story: storyState });
+        });
+
+        document.getElementById('story-reset-btn').addEventListener('click', () => {
+            if (!currentRoomId) return;
+            const nextStarter = STORY_STARTERS[Math.floor(Math.random() * STORY_STARTERS.length)];
+            storyState = { starter: nextStarter, lines: [] };
+            renderStoryFeed();
+            broadcast({ type: 'story_sync', story: storyState });
+        });
+
+        // --- ACTIVITY 4: 2-PERSON BLIND TIER LIST ---
+        const TIER_POOLS = {
+            snacks: ['Momos 🥟', 'Pani Puri 🫧', 'Loaded Pizza 🍕', 'Cold Coffee 🧋', 'Maggi at 2AM 🍜', 'French Fries 🍟', 'Ice Cream 🍨'],
+            powers: ['Teleportation 🌀', 'Invisibility 👻', 'Time Freeze ⏸️', 'Mind Reading 🧠', 'Super Speed ⚡', 'Flight 🦅', 'Talk to Animals 🐾'],
+            dates: ['Late Night Drive 🚗', 'Arcade & Bowling 🎳', 'Stargazing 🌌', 'Street Food Hop 🌮', 'Movie Marathon 🍿', 'Beach Sunset 🌅', 'Board Game Night 🎲'],
+            movies: ['Sci-Fi Thriller 🚀', 'Comedy Chaos 😂', 'Horror Mystery 👻', 'Animated Classic ✨', 'Action Heist 💥', 'Rom-Com 💖', 'Documentary 🌍']
+        };
+
+        function startBlindTierRound() {
+            const cat = document.getElementById('tier-category-select').value;
+            const pool = [...TIER_POOLS[cat]];
+            for (let i = pool.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [pool[i], pool[j]] = [pool[j], pool[i]];
+            }
+            const picked = pool.slice(0, 5);
+            blindTierState = {
+                category: cat,
+                items: picked,
+                mySlots: Array(5).fill(''),
+                friendSlots: Array(5).fill(''),
+                myIndex: 0
+            };
+            renderBlindTier();
+            broadcast({ type: 'tier_sync', action: 'new_round', category: cat, items: picked });
+        }
+
+        function renderBlindTier() {
+            const itemEl = document.getElementById('tier-current-item');
+            const mySlotsEl = document.getElementById('tier-my-slots');
+            const friendSlotsEl = document.getElementById('tier-friend-slots');
+
+            const currentItem = blindTierState.items[blindTierState.myIndex];
+            if (blindTierState.items.length === 0) {
+                itemEl.textContent = 'Tap "New Round" to draw!';
+            } else if (currentItem) {
+                itemEl.textContent = `${currentItem} (${blindTierState.myIndex + 1}/5)`;
+            } else {
+                itemEl.textContent = '✅ All 5 Ranked! Compare with friend!';
+            }
+
+            mySlotsEl.innerHTML = '';
+            friendSlotsEl.innerHTML = '';
+            for (let i = 0; i < 5; i++) {
+                const myVal = blindTierState.mySlots[i];
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = `w-full text-left px-2.5 py-1 rounded-lg text-[11px] font-bold flex items-center justify-between transition ${
+                    myVal ? 'bg-white text-[#2D264B] border border-[#DFD2FA]' : 'bg-[#EFE5FF] hover:bg-[#E2D2FF] text-[#7D55DB]'
+                }`;
+                btn.innerHTML = `<span>#${i + 1}</span><span class="truncate ml-2">${myVal ? escapeHtml(myVal) : (currentItem ? 'Tap to place' : '—')}</span>`;
+                btn.disabled = Boolean(myVal || !currentItem);
+                btn.addEventListener('click', () => {
+                    if (!currentItem || blindTierState.mySlots[i]) return;
+                    blindTierState.mySlots[i] = currentItem;
+                    blindTierState.myIndex++;
+                    renderBlindTier();
+                    broadcast({ type: 'tier_sync', action: 'slots', slots: blindTierState.mySlots });
+                });
+                mySlotsEl.appendChild(btn);
+
+                const fVal = blindTierState.friendSlots[i];
+                const fDiv = document.createElement('div');
+                fDiv.className = 'w-full px-2.5 py-1 rounded-lg text-[11px] font-bold bg-white/80 text-[#5B4F7A] border border-[#EDE5FF] flex items-center justify-between';
+                fDiv.innerHTML = `<span>#${i + 1}</span><span class="truncate ml-2">${fVal ? escapeHtml(fVal) : 'Waiting...'}</span>`;
+                friendSlotsEl.appendChild(fDiv);
+            }
+        }
+
+        document.getElementById('tier-new-btn').addEventListener('click', () => {
+            if (!currentRoomId) return;
+            startBlindTierRound();
+        });
+        renderBlindTier();
+
+        // --- ACTIVITY 5: SYNCED POMODORO / CHILL TIMER ---
+        const pomoClockEl = document.getElementById('pomo-clock');
+        const pomoLabelEl = document.getElementById('pomo-mode-label');
+
+        function renderPomoClock() {
+            const mins = Math.floor(pomoState.secondsLeft / 60);
+            const secs = pomoState.secondsLeft % 60;
+            pomoClockEl.textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+            pomoLabelEl.textContent = pomoState.label;
+        }
+
+        function runPomoInterval() {
+            if (pomoInterval) clearInterval(pomoInterval);
+            if (!pomoState.running) return;
+            pomoInterval = setInterval(() => {
+                if (pomoState.secondsLeft > 0) {
+                    pomoState.secondsLeft--;
+                    renderPomoClock();
+                } else {
+                    pomoState.running = false;
+                    clearInterval(pomoInterval);
+                    playChime('win');
+                    showToast(`${pomoState.label} Complete! 🎉`, '⏱️');
+                }
+            }, 1000);
+        }
+
+        function applyPomoSync(newState) {
+            pomoState = { ...newState };
+            renderPomoClock();
+            runPomoInterval();
+        }
+
+        document.querySelectorAll('.pomo-preset').forEach(btn => {
+            btn.addEventListener('click', () => {
+                if (!currentRoomId) return;
+                pomoState = {
+                    secondsLeft: Number(btn.dataset.mins) * 60,
+                    running: false,
+                    label: btn.dataset.label
+                };
+                applyPomoSync(pomoState);
+                broadcast({ type: 'pomo_sync', pomo: pomoState });
+            });
+        });
+
+        document.getElementById('pomo-start-btn').addEventListener('click', () => {
+            if (!currentRoomId || pomoState.running) return;
+            pomoState.running = true;
+            applyPomoSync(pomoState);
+            broadcast({ type: 'pomo_sync', pomo: pomoState });
+        });
+
+        document.getElementById('pomo-pause-btn').addEventListener('click', () => {
+            if (!currentRoomId) return;
+            pomoState.running = false;
+            applyPomoSync(pomoState);
+            broadcast({ type: 'pomo_sync', pomo: pomoState });
+        });
+
+        document.getElementById('pomo-reset-btn').addEventListener('click', () => {
+            if (!currentRoomId) return;
+            pomoState = { secondsLeft: 25 * 60, running: false, label: 'Focus Session 📚' };
+            applyPomoSync(pomoState);
+            broadcast({ type: 'pomo_sync', pomo: pomoState });
+        });
+
+        // --- ACTIVITY 7: PASS-THE-DOODLE (EXQUISITE CORPSE) ---
+        const corpseCanvas = document.getElementById('corpse-canvas');
+        const corpseCtx = corpseCanvas.getContext('2d');
+        const corpseBlindfold = document.getElementById('corpse-blindfold');
+        const corpseStatusEl = document.getElementById('corpse-status');
+        const corpsePassBtn = document.getElementById('corpse-pass-btn');
+        let isCorpseDrawing = false;
+        let lastCorpsePos = null;
+
+        function resizeCorpseCanvas() {
+            const rect = corpseCanvas.parentElement.getBoundingClientRect();
+            if (rect.width > 0 && rect.height > 0) {
+                let snap = null;
+                if (corpseCanvas.width > 0 && corpseCanvas.height > 0) {
+                    snap = document.createElement('canvas');
+                    snap.width = corpseCanvas.width;
+                    snap.height = corpseCanvas.height;
+                    snap.getContext('2d').drawImage(corpseCanvas, 0, 0);
+                }
+                corpseCanvas.width = rect.width;
+                corpseCanvas.height = rect.height;
+                if (snap) {
+                    corpseCtx.drawImage(snap, 0, 0, corpseCanvas.width, corpseCanvas.height);
+                } else {
+                    drawCorpseGuides();
+                }
+            }
+        }
+
+        function drawCorpseGuides() {
+            const w = corpseCanvas.width;
+            const h = corpseCanvas.height;
+            corpseCtx.strokeStyle = '#9A77E8';
+            corpseCtx.lineWidth = 2;
+            corpseCtx.setLineDash([4, 4]);
+            corpseCtx.beginPath();
+            corpseCtx.moveTo(0, h * 0.48);
+            corpseCtx.lineTo(w, h * 0.48);
+            corpseCtx.stroke();
+            corpseCtx.setLineDash([]);
+            // Two neck connector ticks
+            corpseCtx.strokeStyle = '#FA7268';
+            corpseCtx.lineWidth = 3;
+            corpseCtx.beginPath();
+            corpseCtx.moveTo(w * 0.43, h * 0.44);
+            corpseCtx.lineTo(w * 0.43, h * 0.52);
+            corpseCtx.moveTo(w * 0.57, h * 0.44);
+            corpseCtx.lineTo(w * 0.57, h * 0.52);
+            corpseCtx.stroke();
+        }
+
+        function applyCorpseStageUI() {
+            if (corpseState.stage === 'top') {
+                corpseBlindfold.classList.add('hidden');
+                corpseStatusEl.textContent = '🎨 Step 1: Draw the HEAD, then pass!';
+                corpsePassBtn.textContent = 'Pass Bottom Half ➔';
+                corpsePassBtn.classList.remove('hidden');
+            } else if (corpseState.stage === 'bottom') {
+                corpseBlindfold.classList.remove('hidden');
+                corpseStatusEl.textContent = '🙈 Step 2: Draw the BODY blind, then reveal!';
+                corpsePassBtn.textContent = '✨ Reveal Masterpiece!';
+                corpsePassBtn.classList.remove('hidden');
+            } else {
+                corpseBlindfold.classList.add('hidden');
+                corpseStatusEl.textContent = '🎉 Mystery Creature Revealed!';
+                corpsePassBtn.classList.add('hidden');
+            }
+        }
+
+        function drawCorpseSegment(from, to) {
+            corpseCtx.strokeStyle = '#2D264B';
+            corpseCtx.lineWidth = 3;
+            corpseCtx.lineCap = 'round';
+            corpseCtx.beginPath();
+            corpseCtx.moveTo(from.x * corpseCanvas.width, from.y * corpseCanvas.height);
+            corpseCtx.lineTo(to.x * corpseCanvas.width, to.y * corpseCanvas.height);
+            corpseCtx.stroke();
+        }
+
+        function drawCorpseRemoteStroke(data) {
+            if (corpseCanvas.width === 0) resizeCorpseCanvas();
+            drawCorpseSegment(data.from, data.to);
+        }
+
+        function getCorpseCoords(e) {
+            const rect = corpseCanvas.getBoundingClientRect();
+            const cx = e.touches ? e.touches[0].clientX : e.clientX;
+            const cy = e.touches ? e.touches[0].clientY : e.clientY;
+            return { x: (cx - rect.left) / rect.width, y: (cy - rect.top) / rect.height };
+        }
+
+        corpseCanvas.addEventListener('mousedown', (e) => { isCorpseDrawing = true; lastCorpsePos = getCorpseCoords(e); });
+        corpseCanvas.addEventListener('mousemove', (e) => {
+            if (!isCorpseDrawing || !lastCorpsePos) return;
+            const next = getCorpseCoords(e);
+            drawCorpseSegment(lastCorpsePos, next);
+            broadcast({ type: 'corpse_stroke', from: lastCorpsePos, to: next });
+            lastCorpsePos = next;
+        });
+        window.addEventListener('mouseup', () => { isCorpseDrawing = false; lastCorpsePos = null; });
+
+        corpseCanvas.addEventListener('touchstart', (e) => { e.preventDefault(); isCorpseDrawing = true; lastCorpsePos = getCorpseCoords(e); }, { passive: false });
+        corpseCanvas.addEventListener('touchmove', (e) => {
+            e.preventDefault();
+            if (!isCorpseDrawing || !lastCorpsePos) return;
+            const next = getCorpseCoords(e);
+            drawCorpseSegment(lastCorpsePos, next);
+            broadcast({ type: 'corpse_stroke', from: lastCorpsePos, to: next });
+            lastCorpsePos = next;
+        }, { passive: false });
+        corpseCanvas.addEventListener('touchend', () => { isCorpseDrawing = false; lastCorpsePos = null; });
+
+        corpsePassBtn.addEventListener('click', () => {
+            if (!currentRoomId) return;
+            corpseState.stage = corpseState.stage === 'top' ? 'bottom' : 'reveal';
+            applyCorpseStageUI();
+            if (corpseState.stage === 'reveal') playChime('win');
+            broadcast({ type: 'corpse_stage', stage: corpseState.stage });
+        });
+
+        document.getElementById('corpse-reset-btn').addEventListener('click', () => {
+            if (!currentRoomId) return;
+            corpseCtx.clearRect(0, 0, corpseCanvas.width, corpseCanvas.height);
+            drawCorpseGuides();
+            corpseState.stage = 'top';
+            applyCorpseStageUI();
+            broadcast({ type: 'corpse_stage', stage: 'top' });
+        });
+
+        // --- ACTIVITY 8: SHARED BUCKET LIST ---
+        const bucketItemsEl = document.getElementById('bucket-list-items');
+        const bucketCountEl = document.getElementById('bucket-count');
+        const bucketInputEl = document.getElementById('bucket-input');
+
+        function renderBucketList() {
+            bucketCountEl.textContent = `${bucketListState.length} idea${bucketListState.length === 1 ? '' : 's'}`;
+            if (bucketListState.length === 0) {
+                bucketItemsEl.innerHTML = `<p class="text-[11px] text-[#8E84A8] text-center py-2">Add a movie, food spot, or weekend plan below!</p>`;
+                return;
+            }
+            bucketItemsEl.innerHTML = '';
+            bucketListState.forEach((item, idx) => {
+                const row = document.createElement('div');
+                row.className = `flex items-center justify-between gap-2 px-3 py-1.5 rounded-xl border text-xs ${
+                    item.done ? 'bg-[#DCF9E6]/70 border-[#B2F0C8] line-through text-[#5B7A67]' : 'bg-[#F8F5FF] border-[#EDE5FF] text-[#2D264B]'
+                }`;
+                row.innerHTML = `
+                    <button type="button" class="bucket-toggle flex-1 text-left font-semibold truncate">
+                        ${item.done ? '✅' : '⬜'} ${escapeHtml(item.text)}
+                    </button>
+                    <button type="button" class="bucket-heart bg-white border border-[#DFD2FA] px-2 py-0.5 rounded-full text-[11px] font-bold text-[#FA7268] shrink-0">
+                        ❤️ ${item.votes.length}
+                    </button>
+                `;
+                row.querySelector('.bucket-toggle').addEventListener('click', () => {
+                    bucketListState[idx].done = !bucketListState[idx].done;
+                    renderBucketList();
+                    broadcast({ type: 'bucket_sync', bucket: bucketListState });
+                });
+                row.querySelector('.bucket-heart').addEventListener('click', () => {
+                    const vIdx = bucketListState[idx].votes.indexOf(myPeerId);
+                    if (vIdx === -1) bucketListState[idx].votes.push(myPeerId);
+                    else bucketListState[idx].votes.splice(vIdx, 1);
+                    renderBucketList();
+                    broadcast({ type: 'bucket_sync', bucket: bucketListState });
+                });
+                bucketItemsEl.appendChild(row);
+            });
+        }
+
+        document.getElementById('bucket-add-btn').addEventListener('click', () => {
+            if (!currentRoomId) return;
+            const text = bucketInputEl.value.trim();
+            if (!text) return;
+            bucketListState.push({ id: 'b-' + Date.now(), text, author: nickname, votes: [myPeerId], done: false });
+            bucketInputEl.value = '';
+            renderBucketList();
+            broadcast({ type: 'bucket_sync', bucket: bucketListState });
+        });
+
+        // --- ACTIVITY 9: TWO TRUTHS & A LIE ---
+        document.getElementById('lie-post-btn').addEventListener('click', () => {
+            if (!currentRoomId) return;
+            const s0 = document.getElementById('lie-stmt-0').value.trim();
+            const s1 = document.getElementById('lie-stmt-1').value.trim();
+            const s2 = document.getElementById('lie-stmt-2').value.trim();
+            if (!s0 || !s1 || !s2) {
+                showToast('Fill in all 3 statements first!', '🕵️');
+                return;
+            }
+            const lieIdx = Number(document.querySelector('input[name="lie-pick"]:checked').value);
+            const card = {
+                id: 'lie-' + Date.now(),
+                author: nickname,
+                authorId: myPeerId,
+                statements: [s0, s1, s2],
+                lieIndex: lieIdx
+            };
+            appendLieCardToUI(card);
+            broadcast({ type: 'lie_card', card });
+
+            document.getElementById('lie-stmt-0').value = '';
+            document.getElementById('lie-stmt-1').value = '';
+            document.getElementById('lie-stmt-2').value = '';
+            activitiesPanel.classList.add('hidden');
+        });
+
+        function appendLieCardToUI(card) {
+            const wrapper = document.createElement('div');
+            wrapper.id = card.id;
+            wrapper.dataset.lieIndex = card.lieIndex;
+            wrapper.className = 'message-anim max-w-xs sm:max-w-sm mx-auto bg-white border border-[#DFD2FA] rounded-3xl p-4 shadow-[0_10px_25px_-8px_rgba(143,103,232,0.2)] my-2';
+            wrapper.innerHTML = `
+                <div class="flex items-center justify-between text-[11px] font-extrabold text-[#8F67E8] mb-1.5">
+                    <span>🕵️ Two Truths & A Lie • ${escapeHtml(card.author)}</span>
+                    <span class="lie-status text-[#7E7499]">Spot the Lie!</span>
+                </div>
+                <div class="space-y-1.5">
+                    ${card.statements.map((st, i) => `
+                        <button type="button" data-idx="${i}" class="lie-opt-btn w-full text-left bg-[#F8F5FF] hover:bg-[#EFE7FF] border border-[#DFD2FA] rounded-2xl px-3.5 py-2 text-xs font-semibold text-[#2D264B] transition">
+                            ${i + 1}. ${escapeHtml(st)}
+                        </button>
+                    `).join('')}
+                </div>
+            `;
+            wrapper.querySelectorAll('.lie-opt-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    if (card.authorId === myPeerId) {
+                        showToast("Wait for your friend to guess your lie!", '🤫');
+                        return;
+                    }
+                    const guessedIdx = Number(btn.dataset.idx);
+                    revealLieCardInUI(card.id, guessedIdx, nickname);
+                    broadcast({ type: 'lie_guess', cardId: card.id, guessedIdx, guesserName: nickname });
+                });
+            });
+            chatMessages.appendChild(wrapper);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function revealLieCardInUI(cardId, guessedIdx, guesserName) {
+            const el = document.getElementById(cardId);
+            if (!el || el.dataset.revealed === 'true') return;
+            el.dataset.revealed = 'true';
+            const lieIdx = Number(el.dataset.lieIndex);
+            const caught = guessedIdx === lieIdx;
+            el.querySelector('.lie-status').textContent = caught ? `🎯 ${guesserName} caught it!` : `😈 Fooled ${guesserName}!`;
+            playChime(caught ? 'win' : 'bonk');
+
+            el.querySelectorAll('.lie-opt-btn').forEach((btn, idx) => {
+                btn.disabled = true;
+                if (idx === lieIdx) {
+                    btn.classList.add('bg-[#FFF1F0]', 'border-[#FA7268]', 'text-[#D94E45]');
+                    btn.innerHTML += ' <span class="font-extrabold">🚨 LIE</span>';
+                } else {
+                    btn.classList.add('bg-[#DCF9E6]', 'border-[#8CE8A8]', 'text-[#175931]');
+                    btn.innerHTML += ' <span class="font-extrabold">✅ TRUTH</span>';
+                }
+            });
+        }
+
+        // --- ACTIVITY 10: SYNCED 60-SECOND BREATHING RESET ---
+        const breatheOrbEl = document.getElementById('breathe-orb');
+        const breathePhaseEl = document.getElementById('breathe-phase');
+        const breatheSubEl = document.getElementById('breathe-sub');
+        const breatheStartBtn = document.getElementById('breathe-start-btn');
+
+        function startBreathingReset(shouldBroadcast = true) {
+            if (breatheInterval) clearInterval(breatheInterval);
+            if (shouldBroadcast) broadcast({ type: 'breathe_start' });
+
+            breatheStartBtn.disabled = true;
+            let cycleStep = 0; // 0 = Inhale (4s), 1 = Hold (4s), 2 = Exhale (4s)
+            let roundsLeft = 5; // 5 x 12s = 60s
+
+            const runStep = () => {
+                if (roundsLeft <= 0) {
+                    clearInterval(breatheInterval);
+                    breatheOrbEl.style.transform = 'scale(0.95)';
+                    breathePhaseEl.textContent = '✨ Reset Complete';
+                    breatheSubEl.textContent = 'Feeling refreshed & grounded.';
+                    breatheStartBtn.disabled = false;
+                    playChime('star');
+                    return;
+                }
+                if (cycleStep === 0) {
+                    breatheOrbEl.style.transform = 'scale(1.3)';
+                    breathePhaseEl.textContent = '🌬️ Inhale Slowly (4s)...';
+                    breatheSubEl.textContent = `${roundsLeft} cycles remaining`;
+                } else if (cycleStep === 1) {
+                    breathePhaseEl.textContent = '✨ Hold Gently (4s)...';
+                } else {
+                    breatheOrbEl.style.transform = 'scale(0.85)';
+                    breathePhaseEl.textContent = '🍃 Exhale & Relax (4s)...';
+                    roundsLeft--;
+                }
+                cycleStep = (cycleStep + 1) % 3;
+            };
+
+            runStep();
+            breatheInterval = setInterval(runStep, 4000);
+        }
+
+        breatheStartBtn.addEventListener('click', () => {
+            if (!currentRoomId) return;
+            startBreathingReset(true);
         });
         closeGamesBtn.addEventListener('click', () => gamesPanel.classList.add('hidden'));
 
@@ -3428,6 +3996,39 @@
             if (!currentRoomId) return;
             applyRoomTheme(currentThemeIndex + 1, true);
         });
+
+        // App Initialization & Deep-Link Detection
+        function initApp() {
+            const savedNick = localStorage.getItem('viberoom_nick');
+            if (savedNick) nicknameInput.value = savedNick;
+
+            if (isSandboxedPreview()) {
+                activateLocalFallback('Preview Mode Ready (Open 2nd tab to test)');
+            } else {
+                connectionStatus.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400"></span> Ready • Serverless P2P + Cloud Relay`;
+            }
+
+            createRoomBtn.disabled = false;
+            joinRoomBtn.disabled = false;
+
+            const prefilledCode = extractRoomCode(window.location.hash || window.location.search);
+            if (prefilledCode && prefilledCode.length >= 4) {
+                joinCodeInput.value = prefilledCode;
+                showToast(`Invite code ${prefilledCode} detected! Tap Join.`, '🔗');
+            }
+
+            window.addEventListener('beforeunload', () => {
+                if (currentRoomId) {
+                    broadcast({ type: 'leave_room', peerId: myPeerId, nickname });
+                }
+            });
+
+            document.addEventListener('visibilitychange', () => {
+                if (document.visibilityState === 'visible' && peer && peer.disconnected && !peer.destroyed) {
+                    try { peer.reconnect(); } catch (_) {}
+                }
+            });
+        }
 
         // Boot app
         initApp();
